@@ -132,26 +132,26 @@ too, pass that pack's name instead of `None` / `NULL` / `null` (Bevy reaches onl
 
 ## What to watch
 
-!!! note "`set_cellmap_texture` vs `set_part_cell_override`"
+> [!NOTE] `set_cellmap_texture` vs `set_part_cell_override`
+>
+> Two different swaps, and easy to confuse. **`set_cellmap_texture`** replaces a *whole cell map's
+> texture*: every part drawing from that cell map changes at once, and each cell keeps its position.
+> [**`set_part_cell_override`**](./part-overrides.md#cell) changes *which cell one part draws*, one
+> part at a time. A costume recolour is the first; giving one hand a different weapon is the second.
 
-    Two different swaps, and easy to confuse. **`set_cellmap_texture`** replaces a *whole cell map's
-    texture*: every part drawing from that cell map changes at once, and each cell keeps its position.
-    [**`set_part_cell_override`**](./part-overrides.md#cell) changes *which cell one part draws*, one
-    part at a time. A costume recolour is the first; giving one hand a different weapon is the second.
+> [!WARNING] Same size, same layout
+>
+> The runtime's UVs stay in the **original** cell map's pixel space, and the player normalises them
+> by the size of the texture it bound. A replacement of a different resolution therefore samples a
+> different region — so swap in an atlas with the **same size and the same cell layout** as the
+> original.
 
-!!! warning "Same size, same layout"
-
-    The runtime's UVs stay in the **original** cell map's pixel space, and the player normalises them
-    by the size of the texture it bound. A replacement of a different resolution therefore samples a
-    different region — so swap in an atlas with the **same size and the same cell layout** as the
-    original.
-
-!!! tip "Replacing a TextureChange target"
-
-    A part under an authored **TextureChange** binds through a different hash on the frames the change
-    is active. Overriding the cell map name does not reach those frames — to replace what a
-    TextureChange points at, pass **its file name** (the `…​.png` entries that appear in the
-    enumeration above) instead.
+> [!TIP] Replacing a TextureChange target
+>
+> A part under an authored **TextureChange** binds through a different hash on the frames the change
+> is active. Overriding the cell map name does not reach those frames — to replace what a
+> TextureChange points at, pass **its file name** (the `…​.png` entries that appear in the
+> enumeration above) instead.
 
 On Rust and C the replacement reaches the GPU on the **next update** — the borrow model lends the
 player no device before then — so the swap shows from the following frame. It survives selecting
@@ -161,12 +161,12 @@ The replacement lives in the renderer, which outlives the character. Destroying 
 JavaScript, or despawning it in Bevy, drops it; on Rust, restore it and let one update run before
 dropping the player, or it stays registered.
 
-!!! note "After a device loss"
-
-    On the Rust (`set_cellmap_texture`) and C paths the player keeps the pixels, so the replacement
-    comes back by itself. A texture you registered yourself — a `TextureView` on the Rust face, an
-    `ImageBitmap` or bytes on JavaScript — is not kept: apply the replacement again once the device is
-    restored. `<ss-player-webgpu>` restores the device but does not re-apply it.
+> [!NOTE] After a device loss
+>
+> On the Rust (`set_cellmap_texture`) and C paths the player keeps the pixels, so the replacement
+> comes back by itself. A texture you registered yourself — a `TextureView` on the Rust face, an
+> `ImageBitmap` or bytes on JavaScript — is not kept: apply the replacement again once the device is
+> restored. `<ss-player-webgpu>` restores the device but does not re-apply it.
 
 ## Next
 

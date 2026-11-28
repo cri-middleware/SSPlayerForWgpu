@@ -17,15 +17,15 @@ git submodule update --init        # --recursive を忘れた場合
 `SpriteStudio-SDK` は **git サブモジュール**で、`ssruntime` / `ssab` はそこへの path 依存です。他の
 Player が released zip 内の安定 C API を通して SDK と話すのに対し、この Player はそれらのクレートを直接リンクして FlatBuffers 型を読むため、未リリースの `.ssab` スキーマ変更に追随する必要があります。
 
-!!! danger "サブモジュールの中でコミットしないでください"
-    `ssruntime` や `ssab` に変更が必要な場合は、**SDK リポジトリ**への Pull Request を出し、その後こちらでサブモジュールを上げます：
-
-    ```bash
-    git -C SpriteStudio-SDK fetch origin && git -C SpriteStudio-SDK checkout origin/develop
-    ./scripts/deploy-examples.sh
-    cargo test --workspace
-    git add SpriteStudio-SDK && git commit -m "chore: bump SDK submodule"
-    ```
+> [!DANGER] サブモジュールの中でコミットしないでください
+> `ssruntime` や `ssab` に変更が必要な場合は、**SDK リポジトリ**への Pull Request を出し、その後こちらでサブモジュールを上げます：
+>
+> ```bash
+> git -C SpriteStudio-SDK fetch origin && git -C SpriteStudio-SDK checkout origin/develop
+> ./scripts/deploy-examples.sh
+> cargo test --workspace
+> git add SpriteStudio-SDK && git commit -m "chore: bump SDK submodule"
+> ```
 
 ## 再生データを生成する（最初に 1 回）
 

@@ -4,14 +4,14 @@ Play several animations on one character at once, and move between them without 
 underneath, an aim overlay on top, a one-shot reaction crossfading in — from animations an
 animator authored separately, as long as they are in the same `.ssab`.
 
-!!! info "On every face"
-    The examples here are `SSPlayer`'s Rust API. The C face has the same calls as `ss_player_*`,
-    the JavaScript face as camelCase methods on `SsPlayerWeb`, and the Bevy adapter as the
-    `SsTrackCommand` message, with the stack read back from `SsTrackState` — except track 0's
-    animation, which Bevy changes through `SsPlayer::animation` alone, crossfading when
-    `SsPlayer::transition_ms` is set. See the
-    [C](../reference/c.md#motion-blending), [JavaScript](../reference/js.md#motion-blending) and
-    [Bevy](../reference/bevy.md#motion-blending) references.
+> [!INFO] On every face
+> The examples here are `SSPlayer`'s Rust API. The C face has the same calls as `ss_player_*`,
+> the JavaScript face as camelCase methods on `SsPlayerWeb`, and the Bevy adapter as the
+> `SsTrackCommand` message, with the stack read back from `SsTrackState` — except track 0's
+> animation, which Bevy changes through `SsPlayer::animation` alone, crossfading when
+> `SsPlayer::transition_ms` is set. See the
+> [C](../reference/c.md#motion-blending), [JavaScript](../reference/js.md#motion-blending) and
+> [Bevy](../reference/bevy.md#motion-blending) references.
 
 ## The model: a stack of tracks
 
@@ -58,9 +58,9 @@ player.clear_track(1)?;
 `clear_track` refuses track 0 — fade it to alpha 0 instead, which settles the character onto the
 setup pose.
 
-!!! warning "Setting track 0 rebuilds the stack"
-    `set_animation` establishes track 0 *and the instance tree*, so any overlay you had laid on
-    goes with it. Re-apply overlays after switching the base animation.
+> [!WARNING] Setting track 0 rebuilds the stack
+> `set_animation` establishes track 0 *and the instance tree*, so any overlay you had laid on
+> goes with it. Re-apply overlays after switching the base animation.
 
 ## Fading, rather than cutting
 
@@ -95,12 +95,12 @@ Everything the track was playing fades out together, keeping its proportions. A 
 during a fade takes the fade in flight over as it stands, so the pose does not jump; nor does a
 `crossfade` after `cancel_track_fade`, or from a track mixing several animations.
 
-!!! note "Crossfading track 0 does not rebuild the instance tree"
-    That is what makes it a *fade* rather than a switch. The instance and effect parts belong to
-    the pack, not to one animation, so every animation of it has the same tree and the running
-    children carry on. Which key drives a child from the handover on is the incoming animation's,
-    and a child is restarted only where that key differs from the one it was playing: instance and
-    effect children are outside motion blending (see the limits below).
+> [!NOTE] Crossfading track 0 does not rebuild the instance tree
+> That is what makes it a *fade* rather than a switch. The instance and effect parts belong to
+> the pack, not to one animation, so every animation of it has the same tree and the running
+> children carry on. Which key drives a child from the handover on is the incoming animation's,
+> and a child is restarted only where that key differs from the one it was playing: instance and
+> effect children are outside motion blending (see the limits below).
 
 ## Mixing two animations on one track
 

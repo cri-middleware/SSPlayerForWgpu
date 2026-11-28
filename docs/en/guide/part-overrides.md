@@ -149,12 +149,12 @@ something.
 Overrides need an animation: call them after `set_animation`, never before. `set_animation` clears
 every visibility override, and every colour and cell override except `Permanent`.
 
-!!! note "Which parts an override reaches"
-
-    Colour: Normal parts only. Cell: Normal and Mask parts. Visibility: any part. A colour or cell
-    override on any other kind of part (null, mesh, instance, …) returns success and changes nothing.
-    None of them reach into an instance part's sub-animation: its parts are not in the part list, so
-    their names do not resolve.
+> [!NOTE] Which parts an override reaches
+>
+> Colour: Normal parts only. Cell: Normal and Mask parts. Visibility: any part. A colour or cell
+> override on any other kind of part (null, mesh, instance, …) returns success and changes nothing.
+> None of them reach into an instance part's sub-animation: its parts are not in the part list, so
+> their names do not resolve.
 
 ## Whole-character tint and alpha
 
@@ -268,40 +268,40 @@ Three things to know about the numbers:
 * read them **after** the update, because they describe the frame it produced. Hidden parts still
   report where they would have been.
 
-!!! warning "Mesh (skinned) parts cannot be followed directly"
-
-    The `hand_r` above is the trap. A **bone-bound mesh part** — a deforming part such as a hand or
-    a face — has its vertices drawn by bone skinning, while the part's *own* transform stays at its
-    setup node position, usually near the character root. So `part_transform` on such a part reports
-    the root, not the visible art, and a follower pinned to it snaps to the root.
-
-    To follow the position of a mesh part, add a **null part** (a bone-point / empty part) at that
-    spot in SpriteStudio and follow that part instead. A bone (armature) or joint part works the same
-    way — each carries a transform the drawn vertices actually track.
-
-    Ask which parts are affected so a "follow this part" picker can warn or grey them out. A **rigid**
-    (deform-only) mesh follows correctly and reports `false`, as does every non-mesh part.
-
-    === "Rust"
-
-        ```rust
-        if player.is_part_skinned_mesh("hand_r") == Some(true) {
-            // follow a null / bone part near the hand instead
-        }
-        ```
-
-    === "C"
-
-        ```c
-        /* 1 = skinned, 0 = follows correctly, -1 = no such part */
-        if (ss_player_is_part_skinned_mesh(player, "hand_r") == 1) { /* warn */ }
-        ```
-
-    === "JavaScript"
-
-        ```js
-        if (player.isPartSkinnedMesh('hand_r')) { /* warn */ }
-        ```
+> [!WARNING] Mesh (skinned) parts cannot be followed directly
+>
+> The `hand_r` above is the trap. A **bone-bound mesh part** — a deforming part such as a hand or
+> a face — has its vertices drawn by bone skinning, while the part's *own* transform stays at its
+> setup node position, usually near the character root. So `part_transform` on such a part reports
+> the root, not the visible art, and a follower pinned to it snaps to the root.
+>
+> To follow the position of a mesh part, add a **null part** (a bone-point / empty part) at that
+> spot in SpriteStudio and follow that part instead. A bone (armature) or joint part works the same
+> way — each carries a transform the drawn vertices actually track.
+>
+> Ask which parts are affected so a "follow this part" picker can warn or grey them out. A **rigid**
+> (deform-only) mesh follows correctly and reports `false`, as does every non-mesh part.
+>
+> === "Rust"
+>
+>     ```rust
+>     if player.is_part_skinned_mesh("hand_r") == Some(true) {
+>         // follow a null / bone part near the hand instead
+>     }
+>     ```
+>
+> === "C"
+>
+>     ```c
+>     /* 1 = skinned, 0 = follows correctly, -1 = no such part */
+>     if (ss_player_is_part_skinned_mesh(player, "hand_r") == 1) { /* warn */ }
+>     ```
+>
+> === "JavaScript"
+>
+>     ```js
+>     if (player.isPartSkinnedMesh('hand_r')) { /* warn */ }
+>     ```
 
 ## Following a part
 
@@ -320,12 +320,12 @@ screen  ←  projection  ←  the player's set_transform  ←  part_transform
 
 The part's pivot is the translation pair `(tx, ty)` — the last two of the six numbers.
 
-!!! note "The pose carries no skew"
-    A part's **skew** is a per-part vertex deform (SpriteStudio's shear), applied to the part's own
-    drawn geometry — not to its node transform — and it does not inherit to child parts. So
-    `part_transform` reports the part's position, rotation and scale but never its shear, and a
-    follower pinned to a part under a sheared parent is not itself sheared. This matches the
-    SpriteStudio editor, where skew does not propagate down the tree.
+> [!NOTE] The pose carries no skew
+> A part's **skew** is a per-part vertex deform (SpriteStudio's shear), applied to the part's own
+> drawn geometry — not to its node transform — and it does not inherit to child parts. So
+> `part_transform` reports the part's position, rotation and scale but never its shear, and a
+> follower pinned to a part under a sheared parent is not itself sheared. This matches the
+> SpriteStudio editor, where skew does not propagate down the tree.
 
 ### On the WebGPU canvas — a DOM marker
 

@@ -7,9 +7,9 @@ WebGPU / Vulkan / DX12 / Metal), and the asset format (`.ssfb2` → `.ssab`).
 It is not a drop-in library swap. Budget for **reconverting your assets** and **rewriting the host
 code** — but the host code gets considerably smaller, and this page is the map from old to new.
 
-!!! tip "Staying in C++ is fine"
-    The [C API](../reference/c.md) is a first-class face, not an afterthought, and existing DX12 /
-    Metal / Vulkan applications drive it directly. Both the Rust and the C form are shown throughout.
+> [!TIP] Staying in C++ is fine
+> The [C API](../reference/c.md) is a first-class face, not an afterthought, and existing DX12 /
+> Metal / Vulkan applications drive it directly. Both the Rust and the C form are shown throughout.
 
 ## 1. Assets
 
@@ -21,8 +21,8 @@ code** — but the host code gets considerably smaller, and this page is the map
 | Converter | SS6Converter | **`ssconverter-cli`** (in the SDK) or [SSConverterGUI](https://github.com/cri-middleware/SSConverterGUI) |
 | Name lookup | string comparison | **`uint32` hashes** |
 
-!!! danger "`.ssfb2` cannot be read"
-    Reconvert from the original `.sspj`. See [Preparing assets](../start/assets.md).
+> [!DANGER] `.ssfb2` cannot be read
+> Reconvert from the original `.sspj`. See [Preparing assets](../start/assets.md).
 
 ## 2. Lifecycle: from a global system to the borrow model
 
@@ -113,11 +113,11 @@ first `update` — and a missing atlas is **not** an error, it is an entry in
     entity.AnimationPlay(0, idx, 0);   // track 0, loop forever
     ```
 
-!!! note "'Track' means something else here now"
-    SS6's tracks were parallel animation slots on one entity. This player has a
-    [track stack](../guide/motion-blending.md) too — but it is a *blending* stack (layer, weight,
-    crossfade), reached through `ss_player_set_track_animation` and friends on the C face
-    (`set_track_animation` on the Rust API), not through the transport calls.
+> [!NOTE] 'Track' means something else here now
+> SS6's tracks were parallel animation slots on one entity. This player has a
+> [track stack](../guide/motion-blending.md) too — but it is a *blending* stack (layer, weight,
+> crossfade), reached through `ss_player_set_track_animation` and friends on the C face
+> (`set_track_animation` on the Rust API), not through the transport calls.
 
 ### The mapping
 
@@ -153,13 +153,13 @@ first `update` — and a missing atlas is **not** an error, it is an entry in
 | Once | `1` | `1` |
 | n times | `n` | `n` |
 
-!!! warning "What `set_animation` keeps, and what it drops"
-    Speed, frame-rate override, playback direction and frame skip **survive** a `set_animation`, and
-    this player deliberately restores the **loop count** as the sibling players do.
-
-    What does **not** survive is the **playback section** — frame numbers mean nothing against a
-    different clip. So re-apply `set_animation_section` after every `set_animation`, and do not
-    assume the rest was reset.
+> [!WARNING] What `set_animation` keeps, and what it drops
+> Speed, frame-rate override, playback direction and frame skip **survive** a `set_animation`, and
+> this player deliberately restores the **loop count** as the sibling players do.
+>
+> What does **not** survive is the **playback section** — frame numbers mean nothing against a
+> different clip. So re-apply `set_animation_section` after every `set_animation`, and do not
+> assume the rest was reset.
 
 ## 5. Events: callbacks became polling
 

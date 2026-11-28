@@ -3,9 +3,9 @@
 Everything from here on is one text for four faces. The vocabulary differs; the model does not.
 This page is the bridge — read it once and every other Guide page reads in your language.
 
-!!! tip "Pick your language once"
-    Code below appears in tabs. The one you pick is remembered for **every** page on this site, so
-    you never choose twice.
+> [!TIP] Pick your language once
+> Code below appears in tabs. The one you pick is remembered for **every** page on this site, so
+> you never choose twice.
 
 ## Three scopes
 

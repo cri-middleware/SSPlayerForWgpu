@@ -12,14 +12,14 @@ not ask it to, this page is why.
 | **resume** | Lifts a pause, carrying on from the same frame. Idempotent, and a **no-op on a stopped animation** |
 | **stop** | Ends playback. The playhead stays where it stands, so you keep drawing the frame it stopped on |
 
-!!! danger "`play()` is not how you lift a `pause()`"
-    It rewinds. Using it to un-pause silently sends the playhead back to the start of the section
-    and resets the loop counter — a bug that looks like a stutter and reads like a runtime fault.
-    **`resume()` is what carries on in place.**
-
-    The mirror of that: `resume()` cannot *start* anything. On a stopped animation it does nothing,
-    because starting one is `play`'s job and `play` rewinds. This split is the SDK's transport
-    contract and is the same on every player in the family.
+> [!DANGER] `play()` is not how you lift a `pause()`
+> It rewinds. Using it to un-pause silently sends the playhead back to the start of the section
+> and resets the loop counter — a bug that looks like a stutter and reads like a runtime fault.
+> **`resume()` is what carries on in place.**
+>
+> The mirror of that: `resume()` cannot *start* anything. On a stopped animation it does nothing,
+> because starting one is `play`'s job and `play` rewinds. This split is the SDK's transport
+> contract and is the same on every player in the family.
 
 === "Rust"
 
@@ -237,15 +237,15 @@ a player that was culled and comes back does not re-announce a completion you al
 it does not consume it; two reads in the same frame both see it. It is the *tick* that clears the edge,
 not the *read*.
 
-!!! note "A tick that did not run reports nothing"
-    Culling a character (`set_culled(true)`) skips the timeline advance, and the player clears its
-    events and its start, loop and completion edges for that frame rather than repeating the last
-    answers of a tick that ran. A host that plays a sound per event will not hear it twice. A `play`
-    made while culled is not lost: the first tick that runs reports its start.
-
-    Hiding a character (`set_visible(false)`) is different: only the draw is skipped. The timeline
-    keeps running and every tick reports as usual, so a character blinked by toggling it keeps its
-    timing.
+> [!NOTE] A tick that did not run reports nothing
+> Culling a character (`set_culled(true)`) skips the timeline advance, and the player clears its
+> events and its start, loop and completion edges for that frame rather than repeating the last
+> answers of a tick that ran. A host that plays a sound per event will not hear it twice. A `play`
+> made while culled is not lost: the first tick that runs reports its start.
+>
+> Hiding a character (`set_visible(false)`) is different: only the draw is skipped. The timeline
+> keeps running and every tick reports as usual, so a character blinked by toggling it keeps its
+> timing.
 
 ## Smoothness: sub-frame and frame skip
 

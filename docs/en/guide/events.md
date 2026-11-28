@@ -9,8 +9,8 @@ crosses them. Three kinds:
 | **Signal** | a named command plus typed parameters | "the animation says: open the door", with arguments |
 | **Audio** | a sound name, its hashes, and a play count | a footstep, a voice cue |
 
-!!! warning "The player never produces sound"
-    An audio event says *what* to play and *how many times*. Feed the cue to your own audio stack.
+> [!WARNING] The player never produces sound
+> An audio event says *what* to play and *how many times*. Feed the cue to your own audio stack.
 
 ## Reading them
 

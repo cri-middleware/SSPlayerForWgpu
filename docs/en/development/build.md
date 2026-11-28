@@ -25,16 +25,16 @@ Unlike the other players — which talk to the SDK through the stable C API in a
 one links those crates directly and reads their FlatBuffers types, so it has to track unreleased
 `.ssab` schema changes.
 
-!!! danger "Never commit inside the submodule"
-    A change that needs `ssruntime` or `ssab` is a pull request in the **SDK repository**, followed
-    by a submodule bump here:
-
-    ```bash
-    git -C SpriteStudio-SDK fetch origin && git -C SpriteStudio-SDK checkout origin/develop
-    ./scripts/deploy-examples.sh
-    cargo test --workspace
-    git add SpriteStudio-SDK && git commit -m "chore: bump SDK submodule"
-    ```
+> [!DANGER] Never commit inside the submodule
+> A change that needs `ssruntime` or `ssab` is a pull request in the **SDK repository**, followed
+> by a submodule bump here:
+>
+> ```bash
+> git -C SpriteStudio-SDK fetch origin && git -C SpriteStudio-SDK checkout origin/develop
+> ./scripts/deploy-examples.sh
+> cargo test --workspace
+> git add SpriteStudio-SDK && git commit -m "chore: bump SDK submodule"
+> ```
 
 ## Generate the playback data — once, first
 

@@ -77,8 +77,8 @@ SpriteStudio のアトラスは sRGB でオーサリングされ、Player はそ
 
 `CompositingSpace::Srgb` を付けると Bevy は非 sRGB（`Rgba8Unorm`）ターゲットを選び、sRGB 空間で合成します。これが Player のモデルと一致します。付いていない sRGB ターゲットに描画した場合、アダプタが 1 度だけ警告します。
 
-!!! warning "HDR は別の話"
-    `Hdr` カメラは `Rgba16Float`（リニア光）で描画され、Player の sRGB 空間出力はトーンマッピング的に正しくありません。忠実な色が必要なら、SDR カメラ ＋ `CompositingSpace::Srgb` を使ってください。
+> [!WARNING] HDR は別の話
+> `Hdr` カメラは `Rgba16Float`（リニア光）で描画され、Player の sRGB 空間出力はトーンマッピング的に正しくありません。忠実な色が必要なら、SDR カメラ ＋ `CompositingSpace::Srgb` を使ってください。
 
 ## 再開・一時停止・反応
 

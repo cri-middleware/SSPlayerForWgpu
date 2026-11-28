@@ -81,10 +81,10 @@ The crate is a plain `rlib`. The companion `ssplayer-wgpu-ffi` crate re-exports 
 modules and is the one built as `cdylib` + `staticlib` (the native C library) and as the wasm module
 — so one source still serves a Rust dependency, a browser and a native shared library.
 
-!!! note "`SSPlayer::load` needs `embedded` and a filesystem"
-    The convenience path is `#[cfg(all(feature = "embedded", not(target_arch = "wasm32")))]`.
-    Everywhere else — wasm, an archive, an engine's asset server — the entry point is
-    `load_with(&mut loader, src)`. See [Loading and assets](../guide/loading.md).
+> [!NOTE] `SSPlayer::load` needs `embedded` and a filesystem
+> The convenience path is `#[cfg(all(feature = "embedded", not(target_arch = "wasm32")))]`.
+> Everywhere else — wasm, an archive, an engine's asset server — the entry point is
+> `load_with(&mut loader, src)`. See [Loading and assets](../guide/loading.md).
 
 ## Errors
 

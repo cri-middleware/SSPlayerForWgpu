@@ -18,12 +18,12 @@ and the images they name:
 ssconverter-cli overall.sspj -o assets/overall
 ```
 
-!!! tip "No `.sspj` of your own yet?"
-    The [official SpriteStudio sample data](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/) works as-is
-    (that page is only available in Japanese; the downloads themselves are language-neutral).
-    [Ringo](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#ringo) is a good character sample, and
-    [Particle](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#Perticle_sample) is a good one if you want
-    effects. The downloaded project feeds either tool above as-is.
+> [!TIP] No `.sspj` of your own yet?
+> The [official SpriteStudio sample data](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/) works as-is
+> (that page is only available in Japanese; the downloads themselves are language-neutral).
+> [Ringo](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#ringo) is a good character sample, and
+> [Particle](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#Perticle_sample) is a good one if you want
+> effects. The downloaded project feeds either tool above as-is.
 
 The portal covers picking one and putting it in a pipeline:
 [Converting Assets](https://cri-middleware.github.io/SpriteStudio-Docs/overview/conversion/) and
@@ -46,10 +46,10 @@ every face — you do not choose differently in code.
 Under reference mode the image paths are written **relative to the `.ssab`'s own directory** — so
 keep the exported files together, and the loader finds them.
 
-!!! note "Embedded costs nothing extra in the browser"
-    The web face carries no image decoder: the browser already ships one, so embedded atlases go out
-    as encoded bytes and come back through `createImageBitmap`. On native, the
-    `embedded` feature (on by default) carries the decoder.
+> [!NOTE] Embedded costs nothing extra in the browser
+> The web face carries no image decoder: the browser already ships one, so embedded atlases go out
+> as encoded bytes and come back through `createImageBitmap`. On native, the
+> `embedded` feature (on by default) carries the decoder.
 
 ## Where the files have to be
 
