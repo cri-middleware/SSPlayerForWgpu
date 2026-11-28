@@ -316,7 +316,7 @@ canvas のバッキングサイズが CSS サイズ × `devicePixelRatio`（`can
 
 `setTransform` を一度も呼ばなければ、プレイヤは中央・等倍なので `wx = m[4]`, `wy = m[5]` に単純化されます。
 
-<a href="../../demo/part-follow.html" target="_blank" rel="noreferrer">part-follow デモ</a>が Ringo でまさにこれを動かします: パーツを選ぶとマーカーが追従し、skinned パーツには印が付きます。
+<a href="https://cri-middleware.github.io/SSPlayerForWgpu/demo/part-follow.html" target="_blank" rel="noreferrer">part-follow デモ</a>が Ringo でまさにこれを動かします: パーツを選ぶとマーカーが追従し、skinned パーツには印が付きます。
 
 ### 自前の描画パスで — native / C
 

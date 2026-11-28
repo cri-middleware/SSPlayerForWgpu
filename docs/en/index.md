@@ -10,7 +10,7 @@ canvas, a Windows game and a macOS app can all be served by the same library ins
 ports of it.
 
 !!! tip "Try it in your browser"
-    <a href="./demo/" target="_blank" rel="noreferrer">▶️ Open the WebGPU demo</a>, published beside
+    <a href="https://cri-middleware.github.io/SSPlayerForWgpu/demo/" target="_blank" rel="noreferrer">▶️ Open the WebGPU demo</a>, published beside
     these pages. Nothing to install; it needs a WebGPU-capable browser. Drop a folder of your own
     `.ssab` on its first page and it plays them, atlases and sibling packs included.
 
@@ -97,9 +97,9 @@ your own is required to try the player first: every sample runs on the SDK's own
 | **[For Player & SDK Developers](./development/build.md)** | Building every face of the library yourself, using a changed Player in a host, and how the player is put together. |
 
 Two more things are published beside this text rather than inside it: the
-<a href="./api/" target="_blank" rel="noreferrer">Rust API reference</a> (rustdoc for
+<a href="https://cri-middleware.github.io/SSPlayerForWgpu/api/" target="_blank" rel="noreferrer">Rust API reference</a> (rustdoc for
 `ssplayer_wgpu` and `ssplayer_bevy`) and the
-<a href="./demo/" target="_blank" rel="noreferrer">WebGPU demo</a>. Both are in the navigation as
+<a href="https://cri-middleware.github.io/SSPlayerForWgpu/demo/" target="_blank" rel="noreferrer">WebGPU demo</a>. Both are in the navigation as
 well: the rustdoc under API reference, the demo under Get started.
 
 ## 🗺️ From editor to screen

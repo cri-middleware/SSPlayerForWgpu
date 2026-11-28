@@ -7,7 +7,7 @@ wgpu は **WebGPU / Vulkan / DirectX 12 / Metal** を 1 つの API の裏に置�
 Windows のゲームも、macOS のアプリも、4 本の移植版ではなく同じライブラリ 1 本で賄えるのはそのためです。
 
 !!! tip "ブラウザで試す"
-    <a href="../demo/" target="_blank" rel="noreferrer">▶️ WebGPU デモを開く</a> — このドキュメントと一緒に公開しています。インストール不要で、WebGPU 対応ブラウザがあれば動きます。最初のページには手元の `.ssab` を含むフォルダをドロップでき、アトラスや兄弟パックも含めて再生します。
+    <a href="https://cri-middleware.github.io/SSPlayerForWgpu/demo/" target="_blank" rel="noreferrer">▶️ WebGPU デモを開く</a> — このドキュメントと一緒に公開しています。インストール不要で、WebGPU 対応ブラウザがあれば動きます。最初のページには手元の `.ssab` を含むフォルダをドロップでき、アトラスや兄弟パックも含めて再生します。
 
 !!! tip "SpriteStudio のデータが手元に無くても始められます"
     [公式のサンプルデータ](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/)がそのまま使えます。キャラクターなら
@@ -76,7 +76,7 @@ Windows のゲームも、macOS のアプリも、4 本の移植版ではなく�
 | **[wgpu ホスト](./wgpu/borrow-model.md)** | **デバイスを自分で持っている人だけ** — Rust アプリかエンジンアダプタ。C++ / ブラウザの読者はこのセクションに入る必要がありません |
 | **[Player・SDK 開発者向けガイド](./development/build.md)** | ライブラリの全 Face を手元でビルドする手順、変更したプレイヤーをホストで使う方法、プレイヤーの構成 |
 
-本文とは別に、<a href="../api/" target="_blank" rel="noreferrer">Rust API リファレンス</a>（`ssplayer_wgpu` と `ssplayer_bevy` の rustdoc）と <a href="../demo/" target="_blank" rel="noreferrer">WebGPU デモ</a>が同じサイト上に公開されています。ナビゲーションからも辿れます（rustdoc は API リファレンス、デモははじめるの下）。
+本文とは別に、<a href="https://cri-middleware.github.io/SSPlayerForWgpu/api/" target="_blank" rel="noreferrer">Rust API リファレンス</a>（`ssplayer_wgpu` と `ssplayer_bevy` の rustdoc）と <a href="https://cri-middleware.github.io/SSPlayerForWgpu/demo/" target="_blank" rel="noreferrer">WebGPU デモ</a>が同じサイト上に公開されています。ナビゲーションからも辿れます（rustdoc は API リファレンス、デモははじめるの下）。
 
 ## 🗺️ エディタから画面まで
 
