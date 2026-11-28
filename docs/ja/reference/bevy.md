@@ -5,7 +5,7 @@ title: Bevy API リファレンス
 # Bevy API リファレンス
 
 公開されているのは、プラグイン 1 つ・アセット 1 つ・コンポーネント 5 つ（うち 2 つは任意）・リソース 1 つ・状態コンポーネント 2 つ・フィードバックのメッセージ 4 つと命令のメッセージ 4 つだけです。生成ドキュメント：
-<a href="../../api/ssplayer_bevy/index.html" target="_blank" rel="noreferrer">**`ssplayer_bevy` の rustdoc**</a>。
+<a href="https://cri-middleware.github.io/SSPlayerForWgpu/api/ssplayer_bevy/index.html" target="_blank" rel="noreferrer">**`ssplayer_bevy` の rustdoc**</a>。
 
 **Bevy 0.20.x のみ** — [Bevy ではじめる](../start/bevy.md#supported-bevy)を参照。
 

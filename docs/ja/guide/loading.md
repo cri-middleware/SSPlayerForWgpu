@@ -224,7 +224,7 @@ async function playDropped(dropped) {   // ドロップイベントから得た 
 }
 ```
 
-`loadSsab`・`addSsab`・要素の `loadSrc` も、最後の引数に同じ `read` を取ります。<a href="../../demo/" target="_blank" rel="noreferrer">WebGPU デモ</a>は、ドロップされたフォルダをこの方法で再生しています。
+`loadSsab`・`addSsab`・要素の `loadSrc` も、最後の引数に同じ `read` を取ります。<a href="https://cri-middleware.github.io/SSPlayerForWgpu/demo/" target="_blank" rel="noreferrer">WebGPU デモ</a>は、ドロップされたフォルダをこの方法で再生しています。
 
 ## 次に読む
 

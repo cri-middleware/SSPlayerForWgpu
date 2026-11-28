@@ -6,7 +6,7 @@ title: Bevy API reference
 
 The whole authoring surface is one plugin, one asset, five components (two of them optional), one
 resource, two state components, four feedback messages and four command messages. Generated docs:
-<a href="../api/ssplayer_bevy/index.html" target="_blank" rel="noreferrer">**rustdoc for `ssplayer_bevy`**</a>.
+<a href="https://cri-middleware.github.io/SSPlayerForWgpu/api/ssplayer_bevy/index.html" target="_blank" rel="noreferrer">**rustdoc for `ssplayer_bevy`**</a>.
 
 **Bevy 0.20.x, and no other line** — see [Get started with Bevy](../start/bevy.md#supported-bevy).
 

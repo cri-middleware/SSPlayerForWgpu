@@ -270,7 +270,7 @@ async function playDropped(dropped) {   // [{ path, file }, …] from the drop e
 ```
 
 `loadSsab`, `addSsab` and the element's `loadSrc` take the same `read` as their last argument. The
-<a href="../demo/" target="_blank" rel="noreferrer">WebGPU demo</a> plays a folder dropped on it
+<a href="https://cri-middleware.github.io/SSPlayerForWgpu/demo/" target="_blank" rel="noreferrer">WebGPU demo</a> plays a folder dropped on it
 this way.
 
 ## Next

@@ -366,7 +366,7 @@ in the same positioned box as the canvas.
 If you never call `setTransform`, the player is centred and unscaled, so it collapses to
 `wx = m[4]`, `wy = m[5]`.
 
-The <a href="../demo/part-follow.html" target="_blank" rel="noreferrer">part-follow demo</a> drives
+The <a href="https://cri-middleware.github.io/SSPlayerForWgpu/demo/part-follow.html" target="_blank" rel="noreferrer">part-follow demo</a> drives
 exactly this on Ringo: pick a part and watch a marker track it, with the skinned parts flagged.
 
 ### In your own render pass — native / C
