@@ -1,9 +1,9 @@
 # The borrow model
 
-!!! info "Who this page is for"
-    A Rust application that owns a `wgpu::Device`, or anyone writing an engine adapter. If you came
-    from the [C](../start/cpp.md) or [web](../start/web.md) path, none of this is required reading —
-    those faces own their device for you.
+> [!INFO] Who this page is for
+> A Rust application that owns a `wgpu::Device`, or anyone writing an engine adapter. If you came
+> from the [C](../start/cpp.md) or [web](../start/web.md) path, none of this is required reading —
+> those faces own their device for you.
 
 **The player never owns the wgpu `Device`, `Queue`, `Surface` or `SSRenderer`. You own them, and
 lend them per frame.**
@@ -116,11 +116,11 @@ let mut minimap = SSScene::new(&device, &minimap_config);
 
 Both draw the same packs from one atlas upload.
 
-!!! note "One `update` per character per frame"
-    `SSScene::update` fuses the timeline advance with the geometry build. Passing the same character
-    to two scenes' `update` in one frame advances it **twice**. Drawing one cast into two views is
-    therefore not supported; create two players over the same `.ssab` instead. The Bevy adapter skips
-    later views and warns.
+> [!NOTE] One `update` per character per frame
+> `SSScene::update` fuses the timeline advance with the geometry build. Passing the same character
+> to two scenes' `update` in one frame advances it **twice**. Drawing one cast into two views is
+> therefore not supported; create two players over the same `.ssab` instead. The Bevy adapter skips
+> later views and warns.
 
 ## Why there is no vertex buffer
 

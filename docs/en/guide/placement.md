@@ -139,12 +139,12 @@ one scale across a pack, read the canvas once after the first `setAnimation` and
     // write it to `SsTransform`.
     ```
 
-!!! note "A pivot is not a bounding box"
-
-    Player-local `y` runs **downward**, and the pivot says where the origin sits inside the canvas.
-    A character authored with its origin on the ground (`pivot 0 -0.5` in the editor) therefore
-    reports a box that is entirely *negative* on `y` — the canvas is above the origin. That is what
-    makes such a character stand on the floor of its box rather than float in the middle of it.
+> [!NOTE] A pivot is not a bounding box
+>
+> Player-local `y` runs **downward**, and the pivot says where the origin sits inside the canvas.
+> A character authored with its origin on the ground (`pivot 0 -0.5` in the editor) therefore
+> reports a box that is entirely *negative* on `y` — the canvas is above the origin. That is what
+> makes such a character stand on the floor of its box rather than float in the middle of it.
 
 ## Calling it again
 

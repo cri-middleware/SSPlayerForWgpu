@@ -9,17 +9,17 @@ wgpu puts **WebGPU, Vulkan, DirectX 12 and Metal** behind a single API, which is
 canvas, a Windows game and a macOS app can all be served by the same library instead of by four
 ports of it.
 
-!!! tip "Try it in your browser"
-    <a href="https://cri-middleware.github.io/SSPlayerForWgpu/demo/" target="_blank" rel="noreferrer">▶️ Open the WebGPU demo</a>, published beside
-    these pages. Nothing to install; it needs a WebGPU-capable browser. Drop a folder of your own
-    `.ssab` on its first page and it plays them, atlases and sibling packs included.
+> [!TIP] Try it in your browser
+> <a href="https://cri-middleware.github.io/SSPlayerForWgpu/demo/" target="_blank" rel="noreferrer">▶️ Open the WebGPU demo</a>, published beside
+> these pages. Nothing to install; it needs a WebGPU-capable browser. Drop a folder of your own
+> `.ssab` on its first page and it plays them, atlases and sibling packs included.
 
-!!! tip "No SpriteStudio data of your own yet?"
-    The [official sample data](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/) works as-is — that page is
-    Japanese only, but the downloads themselves are language-neutral.
-    [Ringo](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#ringo) is a good character sample, and
-    [Particle](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#Perticle_sample) is a good one if you want effects.
-    To make your own, you use SpriteStudio itself — see [its site](https://www.webtech.co.jp/eng/spritestudio/).
+> [!TIP] No SpriteStudio data of your own yet?
+> The [official sample data](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/) works as-is — that page is
+> Japanese only, but the downloads themselves are language-neutral.
+> [Ringo](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#ringo) is a good character sample, and
+> [Particle](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#Perticle_sample) is a good one if you want effects.
+> To make your own, you use SpriteStudio itself — see [its site](https://www.webtech.co.jp/eng/spritestudio/).
 
 ## 🚀 Start here
 

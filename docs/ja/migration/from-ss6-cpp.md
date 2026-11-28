@@ -4,8 +4,8 @@
 
 単純なライブラリ差し替えではありません。**アセットの再コンバート**と**ホストコードの書き換え**を見込んでください。ただしホストコードは相当小さくなります。このページはその新旧対応表です。
 
-!!! tip "C++ のまま使い続けても構いません"
-    [C API](../reference/c.md) は後付けではなく一級の Face で、既存の DX12 / Metal / Vulkan アプリケーションがそのまま叩けます。以下では Rust と C の両方を併記します。
+> [!TIP] C++ のまま使い続けても構いません
+> [C API](../reference/c.md) は後付けではなく一級の Face で、既存の DX12 / Metal / Vulkan アプリケーションがそのまま叩けます。以下では Rust と C の両方を併記します。
 
 ## 1. アセット
 
@@ -17,8 +17,8 @@
 | コンバータ | SS6Converter | **`ssconverter-cli`**（SDK 同梱）または [SSConverterGUI](https://github.com/cri-middleware/SSConverterGUI) |
 | 名前引き | 文字列比較 | **`uint32` ハッシュ** |
 
-!!! danger "`.ssfb2` は読み込めません"
-    元の `.sspj` から再コンバートしてください（[アセットの準備](../start/assets.md)）。
+> [!DANGER] `.ssfb2` は読み込めません
+> 元の `.sspj` から再コンバートしてください（[アセットの準備](../start/assets.md)）。
 
 ## 2. ライフサイクル：グローバルシステムから借用モデルへ
 
@@ -100,8 +100,8 @@ SSScene -> update(&mut renderer, &device, &queue, dt, &mut [a, b])
     entity.AnimationPlay(0, idx, 0);   // track 0, 無限ループ
     ```
 
-!!! note "「トラック」の意味が変わりました"
-    SS6 のトラックは 1 エンティティ上の並列再生スロットでした。本 Player にも[トラックスタック](../guide/motion-blending.md)がありますが、こちらは*ブレンド*のスタック（レイヤー・重み・クロスフェード）で、再生制御ではなく C の Face の `ss_player_set_track_animation` など（Rust API では `set_track_animation` など）から触ります。
+> [!NOTE] 「トラック」の意味が変わりました
+> SS6 のトラックは 1 エンティティ上の並列再生スロットでした。本 Player にも[トラックスタック](../guide/motion-blending.md)がありますが、こちらは*ブレンド*のスタック（レイヤー・重み・クロスフェード）で、再生制御ではなく C の Face の `ss_player_set_track_animation` など（Rust API では `set_track_animation` など）から触ります。
 
 ### 対応表
 
@@ -137,10 +137,10 @@ SSScene -> update(&mut renderer, &device, &queue, dt, &mut [a, b])
 | 1 回 | `1` | `1` |
 | n 回 | `n` | `n` |
 
-!!! warning "`set_animation` が保つもの・捨てるもの"
-    速度・フレームレート上書き・再生方向・フレームスキップは `set_animation` を**跨いで残ります**。そして**ループ回数**は、他の Player と同様、本 Player が意図的に復元します。
-
-    残らないのは**再生区間**だけです。フレーム番号は別のクリップに対して意味を持たないためです。つまり `set_animation` のたびに `set_animation_section` を張り直し、それ以外はリセットされたと思い込まないでください。
+> [!WARNING] `set_animation` が保つもの・捨てるもの
+> 速度・フレームレート上書き・再生方向・フレームスキップは `set_animation` を**跨いで残ります**。そして**ループ回数**は、他の Player と同様、本 Player が意図的に復元します。
+>
+> 残らないのは**再生区間**だけです。フレーム番号は別のクリップに対して意味を持たないためです。つまり `set_animation` のたびに `set_animation_section` を張り直し、それ以外はリセットされたと思い込まないでください。
 
 ## 5. イベント：コールバックからポーリングへ
 

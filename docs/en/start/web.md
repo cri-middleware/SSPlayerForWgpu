@@ -8,10 +8,10 @@ The player compiled to WebAssembly, drawing through **WebGPU**. One `GPUDevice` 
 canvas per `SsSurfaceWeb`, and any number of characters drawn into one canvas in a single render
 pass — ten characters cost one device, one set of pipelines and one atlas upload.
 
-!!! tip "You do not need to know what wgpu is"
-    wgpu is what the library is written against; in the browser it resolves to the WebGPU your
-    browser already ships. **The device is created for you** by `sharedContext()`, and no wgpu type
-    appears in the API. What you write is `load`, `setAnimation`, `play`.
+> [!TIP] You do not need to know what wgpu is
+> wgpu is what the library is written against; in the browser it resolves to the WebGPU your
+> browser already ships. **The device is created for you** by `sharedContext()`, and no wgpu type
+> appears in the API. What you write is `load`, `setAnimation`, `play`.
 
 ## Requirements
 

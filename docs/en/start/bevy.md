@@ -96,9 +96,9 @@ write, so every character comes out visibly too bright.
 space — which is the player's model. The adapter warns once if it finds
 itself drawing into an sRGB target without it.
 
-!!! warning "HDR is a separate case"
-    An `Hdr` camera renders at `Rgba16Float` (linear light), where the player's sRGB-space output is
-    not tone-mapping-correct. For faithful colour, use an SDR camera with `CompositingSpace::Srgb`.
+> [!WARNING] HDR is a separate case
+> An `Hdr` camera renders at `Rgba16Float` (linear light), where the player's sRGB-space output is
+> not tone-mapping-correct. For faithful colour, use an SDR camera with `CompositingSpace::Srgb`.
 
 ## Restarting, pausing, reacting
 

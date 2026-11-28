@@ -6,9 +6,9 @@ title: Web ではじめる
 
 Player を WebAssembly にコンパイルし、**WebGPU** で描画します。1 ページに `GPUDevice` は 1 つ、キャンバス 1 枚につき `SsSurfaceWeb` が 1 つ、そして**1 枚のキャンバスに何体でも 1 レンダーパスで**描画できます。10 体並べてもデバイス 1 つ・パイプライン 1 セット・アトラスアップロード 1 回です。
 
-!!! tip "wgpu を知っている必要はありません"
-    wgpu はライブラリの実装が書かれている対象で、ブラウザではあなたのブラウザが持つ WebGPU に解決されます。**デバイスは `sharedContext()` が作ります**し、API に wgpu の型は登場しません。書くのは `load` /
-    `setAnimation` / `play` です。
+> [!TIP] wgpu を知っている必要はありません
+> wgpu はライブラリの実装が書かれている対象で、ブラウザではあなたのブラウザが持つ WebGPU に解決されます。**デバイスは `sharedContext()` が作ります**し、API に wgpu の型は登場しません。書くのは `load` /
+> `setAnimation` / `play` です。
 
 ## 前提 { #requirements }
 

@@ -15,8 +15,8 @@
 ssconverter-cli overall.sspj -o assets/overall
 ```
 
-!!! tip "手元に `.sspj` がまだ無いときは"
-    [SpriteStudio 公式のサンプルデータ](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/)がそのまま使えます。キャラクターなら [Ringo](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#ringo)、エフェクトを含むものなら[パーティクル](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#Perticle_sample) が手頃です。ダウンロードした `.sspj` は、上のどちらのツールにもそのまま渡せます。
+> [!TIP] 手元に `.sspj` がまだ無いときは
+> [SpriteStudio 公式のサンプルデータ](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/)がそのまま使えます。キャラクターなら [Ringo](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#ringo)、エフェクトを含むものなら[パーティクル](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#Perticle_sample) が手頃です。ダウンロードした `.sspj` は、上のどちらのツールにもそのまま渡せます。
 
 選び方とパイプラインへの組み込みはポータル側が本家です：[アセットの変換](https://cri-middleware.github.io/SpriteStudio-Docs/ja/overview/conversion/)、[スタンドアロンツールでの変換](https://cri-middleware.github.io/SpriteStudio-Docs/ja/overview/convert-with-a-standalone-tool/)。ここでは繰り返しません。
 
@@ -33,9 +33,9 @@ ssconverter-cli overall.sspj -o assets/overall
 
 reference モードでは、画像パスは **`.ssab` 自身のディレクトリからの相対**で書かれています。エクスポートしたファイル一式は同じ場所に置いておけば、ローダーが見つけます。
 
-!!! note "ブラウザでは embedded に追加コストはありません"
-    Web Face は画像デコーダを持ちません。ブラウザが既にデコーダを持っているので、埋め込みアトラスはエンコードされたバイト列のまま渡され、`createImageBitmap` で戻ってきます。ネイティブでは
-    `embedded` feature（既定で有効）がデコーダを担います。
+> [!NOTE] ブラウザでは embedded に追加コストはありません
+> Web Face は画像デコーダを持ちません。ブラウザが既にデコーダを持っているので、埋め込みアトラスはエンコードされたバイト列のまま渡され、`createImageBitmap` で戻ってきます。ネイティブでは
+> `embedded` feature（既定で有効）がデコーダを担います。
 
 ## ファイルをどこに置くか
 

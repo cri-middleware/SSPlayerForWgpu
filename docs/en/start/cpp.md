@@ -7,15 +7,15 @@ title: Get started with C / C++
 A static library and one header. You give it a window (or a layer, or a surface) and call two
 functions a frame; it renders through **DirectX 12 on Windows, Metal on macOS and Vulkan on Linux**.
 
-!!! tip "You do not need to know what wgpu is"
-    wgpu is how one library covers three graphics APIs, and that is the whole of its relevance
-    here: **no wgpu type crosses this ABI**, and none appears in the header. What you hand over is
-    a platform window handle, and what comes back is `SS_OK` or an error code.
-
-    One consequence: this face **owns its own graphics device**, built on the window you name. It does not draw into a `ID3D12CommandList` or `MTLCommandBuffer` of
-    yours. Sharing an engine's device through a C ABI is a
-    [deliberate non-goal](../limitations.md#no-device-sharing-across-the-c-abi), and a scene draws
-    only to the window it was created on, not into a texture for your engine to composite.
+> [!TIP] You do not need to know what wgpu is
+> wgpu is how one library covers three graphics APIs, and that is the whole of its relevance
+> here: **no wgpu type crosses this ABI**, and none appears in the header. What you hand over is
+> a platform window handle, and what comes back is `SS_OK` or an error code.
+>
+> One consequence: this face **owns its own graphics device**, built on the window you name. It does not draw into a `ID3D12CommandList` or `MTLCommandBuffer` of
+> yours. Sharing an engine's device through a C ABI is a
+> [deliberate non-goal](../limitations.md#no-device-sharing-across-the-c-abi), and a scene draws
+> only to the window it was created on, not into a texture for your engine to composite.
 
 ## What you get
 
@@ -138,9 +138,9 @@ uses and leave the rest null.
 
 The window — and its layer, on macOS — must outlive the scene.
 
-!!! warning "Under a Wayland compositor, an X11 window is still X11"
-    Xwayland means a toolkit that opened an X11 window keeps `SS_WINDOW_XLIB`, whatever the desktop
-    session is. Pick the kind by what you actually created, not by what the compositor is.
+> [!WARNING] Under a Wayland compositor, an X11 window is still X11
+> Xwayland means a toolkit that opened an X11 window keeps `SS_WINDOW_XLIB`, whatever the desktop
+> session is. Pick the kind by what you actually created, not by what the compositor is.
 
 ## A whole program
 

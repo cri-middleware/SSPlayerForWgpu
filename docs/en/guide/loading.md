@@ -154,13 +154,13 @@ On Rust and C these calls only register the pack: a reference-mode pack's atlase
 or on Rust hand `load_assets` a loader rooted where they sit. `loadSsab` and `addSsab` read them,
 against `baseUrl`.
 
-!!! warning "Registering a sibling never changes what is already playing"
-    A playback tree is bound to the pack it was built from. Registering a new pack under a name the
-    live tree is playing retires the old one rather than dropping it — what is on screen keeps
-    playing, and the replacement is what the **next** `set_animation` builds from.
-
-    Loading is different: `load_ssab` (`ss_player_load_ssab`, `loadSsab`) selects the new pack and
-    drops the playing tree, so call `set_animation` again.
+> [!WARNING] Registering a sibling never changes what is already playing
+> A playback tree is bound to the pack it was built from. Registering a new pack under a name the
+> live tree is playing retires the old one rather than dropping it — what is on screen keeps
+> playing, and the replacement is what the **next** `set_animation` builds from.
+>
+> Loading is different: `load_ssab` (`ss_player_load_ssab`, `loadSsab`) selects the new pack and
+> drops the playing tree, so call `set_animation` again.
 
 ## Supplying textures yourself
 
@@ -168,13 +168,13 @@ Where the host owns the images — an engine with an asset system, a texture atl
 fetch you already made — hand them over **keyed by the image, not by the cell map that names it**.
 The texture map is **device-scoped**, so a pack shown five times is uploaded once.
 
-!!! warning "A cell map's hash names a slot, not an image"
-    Some tools name the atlas `spritemap1.png` in every project they export, so two packs from two
-    projects ask for the same cell map hash and mean two different atlases. Register by that hash
-    and the second pack looks already-supplied: its own pixels are dropped and its parts draw the
-    first pack's atlas. Ask the player for the key instead — it answers with an identity for the
-    image. After a `load`, two packs that really do share a file still share one upload; packs
-    registered from bytes are keyed per pack, so siblings naming one file upload it once each.
+> [!WARNING] A cell map's hash names a slot, not an image
+> Some tools name the atlas `spritemap1.png` in every project they export, so two packs from two
+> projects ask for the same cell map hash and mean two different atlases. Register by that hash
+> and the second pack looks already-supplied: its own pixels are dropped and its parts draw the
+> first pack's atlas. Ask the player for the key instead — it answers with an identity for the
+> image. After a `load`, two packs that really do share a file still share one upload; packs
+> registered from bytes are keyed per pack, so siblings naming one file upload it once each.
 
 === "Rust"
 
@@ -243,9 +243,9 @@ contract is fixed and tested:
 Resolving is your job, because only you know whether you are holding a filesystem path, a URL or an
 archive key.
 
-!!! note "Do not reach for `std::fs` instead"
-    It compiles on wasm32 and fails at runtime, and it cannot open a file that is inside an archive.
-    The seam exists for exactly those two cases.
+> [!NOTE] Do not reach for `std::fs` instead
+> It compiles on wasm32 and fails at runtime, and it cannot open a file that is inside an archive.
+> The seam exists for exactly those two cases.
 
 ### In a browser { #in-a-browser }
 

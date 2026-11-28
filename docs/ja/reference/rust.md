@@ -76,8 +76,8 @@ pub const SDK_VERSION: &str;  // リンクしている SpriteStudio-SDK のバ�
 
 クレートはただの `rlib` です。姉妹クレート `ssplayer-wgpu-ffi` がこのクレートの `ffi` / `web` モジュールを再エクスポートし、`cdylib` ＋ `staticlib`（ネイティブ C ライブラリ）と wasm モジュールとしてビルドされる側です。つまり 1 つのソースが Rust の依存・ブラウザ・ネイティブ共有ライブラリの 3 役を担います。
 
-!!! note "`SSPlayer::load` には `embedded` とファイルシステムが必要です"
-    この簡便な経路は `#[cfg(all(feature = "embedded", not(target_arch = "wasm32")))]` です。それ以外（wasm、アーカイブ、エンジンのアセットサーバー）では `load_with(&mut loader, src)` が入口になります。[ロードとアセット](../guide/loading.md)を参照。
+> [!NOTE] `SSPlayer::load` には `embedded` とファイルシステムが必要です
+> この簡便な経路は `#[cfg(all(feature = "embedded", not(target_arch = "wasm32")))]` です。それ以外（wasm、アーカイブ、エンジンのアセットサーバー）では `load_with(&mut loader, src)` が入口になります。[ロードとアセット](../guide/loading.md)を参照。
 
 ## エラー
 
