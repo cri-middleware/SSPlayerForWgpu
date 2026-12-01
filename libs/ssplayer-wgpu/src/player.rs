@@ -2019,9 +2019,8 @@ impl SSPlayer {
 
     /// How a long tick is spent. On (the default) advances by the elapsed time
     /// and drops the frames in between, keeping playback on the wall clock; off
-    /// advances at most one frame per update, once a frame's worth of time has
-    /// built up, and carries the rest over — nothing is skipped, and a stalled
-    /// host plays in slow motion.
+    /// never skips a frame, and falls behind the clock instead when updates
+    /// cannot keep up.
     ///
     /// Survives [`SSPlayer::set_animation`] and a pack change, and may be set
     /// before the first animation.
