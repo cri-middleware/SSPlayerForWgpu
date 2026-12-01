@@ -86,7 +86,7 @@ Bevy's world. Free to change, every frame if you like.
 | `style: PlaybackStyle` | `Normal` | `Normal` wraps at the far end, `PingPong` turns back |
 | `loop_count: i32` | `-1` | Cycles before stopping; `-1` or `0` loops for ever. A change re-arms the count |
 | `frame_rate: i32` | `0` | Replaces the authored rate; `0` keeps it. Prefer `speed_scale` |
-| `frame_skip_enabled: bool` | `true` | Off advances one frame per tick instead of keeping to the wall clock |
+| `frame_skip_enabled: bool` | `true` | Off advances at most one frame per tick, once a frame's worth of time has built up, instead of keeping to the wall clock |
 | `sub_frame_enabled: bool` | `true` | Off floors the frame that is drawn |
 | `animation_section: Option<(i32, i32)>` | `None` | Restrict the playhead to `start..=end` of the current animation. Setting it puts the playhead at its start. An end before the start, both in range, is refused with a warning, once, and the section stays as it was |
 
