@@ -115,8 +115,7 @@ pub struct SsPlayback {
     /// which scales the authored timing rather than replacing it.
     pub frame_rate: i32,
     /// On (the default) keeps playback on the wall clock by dropping frames
-    /// under load; off advances at most one frame per tick, once a frame's worth
-    /// of time has built up.
+    /// under load; off never skips a frame, and falls behind the clock instead.
     pub frame_skip_enabled: bool,
     /// On (the default) draws between authored frames; off floors the frame
     /// that is drawn, pinning playback to whole ones.

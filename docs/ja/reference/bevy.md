@@ -71,7 +71,7 @@ spawn すれば他の 4 つが既定値で付きます。
 | `style: PlaybackStyle` | `Normal` | 端に着いたら、`Normal` は先頭へ戻り、`PingPong` は折り返します |
 | `loop_count: i32` | `-1` | 止まるまでの周回数。`-1` か `0` で無限。変えると残り回数を張り直します |
 | `frame_rate: i32` | `0` | 既定 fps を置き換えます。`0` なら既定のまま。通常は `speed_scale` を使ってください |
-| `frame_skip_enabled: bool` | `true` | オフにすると、実時間に合わせず、1 フレーム分の時間がたまったときに tick ごとに最大 1 フレームだけ進めます |
+| `frame_skip_enabled: bool` | `true` | オフにするとフレームを飛ばさず、tick が追いつかないときは実時間より遅れます |
 | `sub_frame_enabled: bool` | `true` | オフにすると、描くフレームを整数に切り捨てます |
 | `animation_section: Option<(i32, i32)>` | `None` | 再生ヘッドを現在のアニメーションの `start..=end` に制限します。設定すると再生ヘッドは区間の先頭へ移ります。両端が範囲内で終わりが始まりより前なら受け付けず、警告を 1 度だけ出して区間はそのままです |
 

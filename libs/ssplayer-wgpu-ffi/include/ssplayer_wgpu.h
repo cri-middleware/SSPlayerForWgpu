@@ -1162,8 +1162,8 @@ bool ss_player_sub_frame_enabled(ss_player_t *handle);
 
 /*
  True (the default) keeps playback on the wall clock by dropping frames under
- load; false advances at most one frame per `ss_scene_update`, once a frame's
- worth of time has built up.
+ load; false never skips a frame, and falls behind the clock instead when
+ `ss_scene_update` calls cannot keep up.
 
  # Safety
  `handle` must be a live handle or null.

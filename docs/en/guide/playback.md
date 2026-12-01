@@ -267,8 +267,7 @@ not the *read*.
 | Frame skip | on | A long tick crosses several frames at once and lands on the right one, instead of drifting behind. **Every frame stepped through still raises its events** |
 
 Turn sub-frame off for a deliberately stepped, "on-twos" look; turn frame skip off when no frame
-may be skipped. It then advances at most one frame per update, once a frame's worth of time has built
-up, and carries the rest over to the next updates.
+may be skipped — playback then falls behind the clock instead when updates cannot keep up.
 
 | | Rust | C | JavaScript | Bevy |
 |---|---|---|---|---|
