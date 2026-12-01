@@ -13,6 +13,9 @@ The same `.ssab` looks the same either way; what changes is what you have to pro
 | **Stencil** | a depth/stencil attachment on every pass you draw into | nothing extra | Rust, C, JavaScript |
 | **Coverage bitmap** | one call between update and draw | **one render pass per masking character per frame**, one more per 24 mask writers past the first 24 | Rust, Bevy |
 
+A **mask writer** is a Mask part, or a part with the editor's **Write Mask** on, which draws its
+own colour and clips as well.
+
 Coverage exists for a render pass that has no stencil to lend. Bevy's 2D depth texture is
 `Depth32Float`, which carries none; an engine composing its own passes may expose no depth at all.
 Where a stencil *is* available it is the cheaper answer, which is why coverage is not the default.
@@ -46,9 +49,9 @@ Where a stencil *is* available it is the cheaper answer, which is why coverage i
     silently drawing every masked part unclipped — a release build falls back to `None`, a debug build
     asserts.
 
-    Under `None` a part set to draw only inside a mask draws everywhere as well. With a backend,
-    such a part draws nowhere no mask covers — even in an animation that has no mask at all — but
-    a scene that does not mask draws every part it has.
+    Under `None` a part with the editor's **Draw Inside Mask** on draws everywhere, like any other.
+    With a backend, it draws only where a mask covers it — so in an animation that has no mask at
+    all, it draws nowhere.
 
 === "C"
 
@@ -79,7 +82,7 @@ If you drive the coverage backend yourself (a Rust host, or an engine adapter), 
 one ordering rule:
 
 ```rust
-scene.update(&mut renderer, &device, &queue, dt, &mut players);
+scene.update(&mut renderer, &device, &queue, dt, &mut [&mut player]);
 scene.encode_offscreen(&mut renderer, &device, &mut encoder);  // <- same encoder
 let mut rpass = encoder.begin_render_pass(&descriptor);        // <- as this one
 scene.draw(&renderer, &mut rpass);

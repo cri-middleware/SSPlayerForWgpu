@@ -88,8 +88,9 @@ modules and is the one built as `cdylib` + `staticlib` (the native C library) an
 
 ## Errors
 
-Loading returns `Result<(), SSRuntimeError>` and fails **only when the `.ssab` itself is
-unreadable**. Everything else that did not arrive is in `missing_assets()`.
+Loading returns `Result<(), SSRuntimeError>` and fails **only when the `.ssab` itself cannot be
+read**. Everything else that did not arrive is in `missing_assets()`. The `.ssab`'s bytes are not
+validated: load only packs you converted or trust.
 
 Most override and track calls return `Result<(), SSRuntimeError>`, which is `Err` when nothing is
 loaded or the name does not resolve.

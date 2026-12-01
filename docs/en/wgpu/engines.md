@@ -51,7 +51,7 @@ Then map the engine's lifecycle onto the player's: device loss (rebuild outward)
 
 ## Case study: Bevy
 
-Bevy renders in two worlds, and the adapter is split along that seam: the three components live in
+Bevy renders in two worlds, and the adapter is split along that seam: the authoring components live in
 the main world, extraction copies them and the frame delta into the render world, and the playback
 trees, the renderer and the scene all live on the render side. The player never owns Bevy's device —
 the draw system lends it for the frame, which is the same borrow model the winit viewer and the C++

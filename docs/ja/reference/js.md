@@ -4,7 +4,7 @@ title: JavaScript API リファレンス
 
 # JavaScript API リファレンス
 
-パッケージは型定義（`dist/index.d.ts`）を同梱しているので、以下はエディタが補完してくれます。このページは見取り図です。
+パッケージは型定義（`dist/index.d.ts`）を同梱しているので、以下のクラスとメソッドはエディタが補完してくれます。ただし、いくつかのメソッドが返す素のオブジェクト（`stats()`・`fitInto()`・`canvasRect()`・`events()` など）の型はゆるく（`object`・`any`）、そのフィールドはこのページに載せています。このページは見取り図です。
 
 ```js
 import { sharedContext, restoreSharedDevice, setWasmUrl } from '@spritestudio/ssplayer-wgpu';
@@ -22,7 +22,7 @@ import { SsPlayerWebGPUElement, defineSsPlayerWebGPUElement } from '@spritestudi
 | | |
 |---|---|
 | `sharedContext(): Promise<SsContextWeb>` | ページに 1 つのコンテキスト（デバイス・パイプライン・アトラスキャッシュ）。何度呼んでも同じものが返ります |
-| `restoreSharedDevice(ctx): Promise<void>` | デバイスロスト後、新しいデバイス上ですべてを再構築します |
+| `restoreSharedDevice(ctx): Promise<void>` | デバイスロスト後、新しいデバイス上ですべてを再構築します。`ctx.restoreDevice()` よりこちらを使ってください。ページの呼び出しを 1 回の復帰にまとめます。直接呼ぶと、呼び出しごとにデバイスを要求します |
 | `setWasmUrl(url)` | 最初の `sharedContext()` より前に wasm バイナリの位置を明示します |
 | `defineSsPlayerWebGPUElement(tag?)` | `<ss-player-webgpu>` を登録します。名前の衝突を避けるなら `tag` の名前で登録します。import の副作用ではなく opt-in |
 
@@ -121,7 +121,7 @@ import { SsPlayerWebGPUElement, defineSsPlayerWebGPUElement } from '@spritestudi
 
 | | |
 |---|---|
-| `replaceableCellmapNames(pack?)` | 差し替え可能な名前：セルマップと TextureChange の差し先の両方 |
+| `replaceableCellmapNames(pack?)` | 差し替え可能な名前：セルマップとTextureChange の差し先（エディタのテクスチャ変更属性のキーが切り替える画像）の両方 |
 | `setCellmapTexture(pack, name, imageBitmap)` | **premultiplied** な `ImageBitmap` から差し替え |
 | `setCellmapTextureFromBytes(pack, name, bytes): Promise` | …またはエンコード済みバイト列から（ブラウザがデコード） |
 | `restoreCellmapTexture(pack, name)` | 元のアトラスに戻す |

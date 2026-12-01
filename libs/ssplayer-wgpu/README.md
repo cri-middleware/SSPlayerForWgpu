@@ -45,7 +45,7 @@ let mut renderer = SSRenderer::new(&device);
 let mut scene = SSScene::new(&device, &SceneConfig {
     color_format: surface_format,
     stencil_format: Some(wgpu::TextureFormat::Depth24PlusStencil8),
-    mask: MaskBackend::Stencil, // Coverage when the pass lends no stencil
+    mask: MaskBackend::Stencil, // Coverage, plus scene.encode_offscreen each frame, when the pass lends no stencil
 });
 scene.set_viewport(&queue, width as f32, height as f32, /* y_down */ false);
 

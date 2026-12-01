@@ -7,6 +7,9 @@ This page is the bridge — read it once and every other Guide page reads in you
 > Code below appears in tabs. The one you pick is remembered for **every** page on this site, so
 > you never choose twice.
 
+SpriteStudio's own terms — part, cellmap, label, user data, and the animation pack that one `.ssab`
+holds — are in the [glossary](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) of the SpriteStudio Docs portal.
+
 ## Three scopes
 
 The player splits its state by *how long the thing it holds stays useful*, not by object hierarchy.
@@ -31,7 +34,7 @@ flowchart TD
 |---|---|---|
 | **Device** | pipelines, bind group layouts, the sampler, atlas textures | GPU device — never one per window |
 | **Target** | the projection, the frame's geometry arena, the draw list | thing you draw into: a window, a canvas, an offscreen texture |
-| **Character** | the playback tree, transform, draw order, visibility, alpha | character on screen |
+| **Character** | the playback tree (its animation, and those its Instance parts play), transform, draw order, visibility, alpha | character on screen |
 
 The consequence that matters in practice: **a character holds no GPU resource at all**. Ten
 characters in one target share one atlas upload, one set of pipelines and one render pass. A second
@@ -108,7 +111,7 @@ planned.
 | [Loop count, sections, direction, sub-frame](./playback.md) | ✅ | ✅ | ✅ | ✅ |
 | [Events: user data, signal, audio](./events.md) | ✅ | ✅ | ✅ | ✅ |
 | [Part overrides: visibility, cell, colour](./part-overrides.md) | ✅ | ✅ | ✅ | — |
-| [Texture replacement: a whole cell map](./texture-replacement.md) | ✅ | ✅ | ✅ | ✅ |
+| [Texture replacement: a whole cellmap](./texture-replacement.md) | ✅ | ✅ | ✅ | ✅ |
 | [Part transform lookup](./part-overrides.md#reading-a-parts-transform) | ✅ | ✅ | ✅ | — |
 | [Group alpha: a fade as one layer](./part-overrides.md#whole-character-tint-and-alpha) | ✅ | ✅ | ✅ | ✅ |
 | [Crowds: one character at many placements](./crowds.md) | ✅ | ✅ | ✅ | ✅ |
@@ -125,7 +128,8 @@ back from the `SsTrackState` component, since the playback trees live in the ren
 
 ## Two calls, not one: selecting and starting
 
-On Rust, C and JavaScript, **choosing an animation and starting it are separate**:
+On Rust, C and JavaScript, **choosing an animation and starting it are separate** (`attack` stands
+for an animation of your own pack):
 
 === "Rust"
 

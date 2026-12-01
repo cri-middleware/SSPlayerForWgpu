@@ -27,14 +27,16 @@ no dependencies.
 
 | | |
 |---|---|
-| `ss_scene_create(desc)` | Build a scene on a window. Returns null on failure |
+| `ss_scene_create(desc)` | Build a scene on the window `ss_scene_desc_t` names (see [Naming your window](../start/cpp.md#naming-your-window); every field is documented in the header). Returns null on failure |
 | `ss_scene_destroy(scene)` | Tear it down — **and every player in it** |
 | `ss_scene_create_player(scene)` | Add a character |
 | `ss_player_destroy(player)` | Remove one. The handle box stays allocated until the scene goes, so a double destroy is a safe no-op |
 | `ss_scene_player_count(scene)` | Diagnostic |
 
 Handles are generation-tagged: a stale `ss_player_t *` resolves to "destroyed" rather than to
-whichever character took its slot.
+whichever character took its slot. That holds while its scene lives: after `ss_scene_destroy`,
+every player handle it issued is dead, `ss_player_destroy` included — destroy players before
+their scene, or not at all.
 
 ## The frame
 
@@ -161,12 +163,12 @@ See [Part overrides](../guide/part-overrides.md) for what `blend_op` and `priori
 
 ## Runtime texture replacement
 
-Swap the whole texture a cell map binds — a costume or palette change — from your program. `pack`
+Swap the whole texture a cellmap binds — a costume or palette change — from your program. `pack`
 null selects the main pack.
 
 | | |
 |---|---|
-| `ss_player_cellmap_texture_count(player, pack)` / `ss_player_cellmap_texture_name(player, pack, i)` | The replaceable names: cell maps and TextureChange targets both |
+| `ss_player_cellmap_texture_count(player, pack)` / `ss_player_cellmap_texture_name(player, pack, i)` | The replaceable names: cellmaps and TextureChange targets (images a key of the editor's Texture attribute switches to) both |
 | `ss_player_set_cellmap_texture(player, pack, name, rgba, w, h)` | Replace with straight-alpha RGBA8; **`rgba` NULL restores** the original |
 | `ss_player_is_cellmap_overridden(player, pack, name)` | Whether one is currently overridden |
 

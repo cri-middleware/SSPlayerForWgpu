@@ -53,7 +53,8 @@ atlas as a Bevy `Image` — non-sRGB, because the player takes atlas bytes as au
   playing it; changing an atlas re-lends it in place.
 * `SsPack::pack()` is the parsed pack, for its name and `animation_names()`.
 * `SsPackLoader` is the loader the plugin registers for `.ssab`. Only the `.ssab` itself can fail
-  to load — `SsPackLoadError::Io` when it cannot be read, `::Parse` when it is not a valid pack —
+  to load — `SsPackLoadError::Io` when it cannot be read, `::Parse` when the runtime refuses its bytes, which
+it does not validate, so load only packs you trust —
   and Bevy reports that as an `AssetLoadFailedEvent<SsPack>`. A sibling pack that does not arrive
   is not an error: the instance parts playing it do not appear.
 
@@ -77,7 +78,7 @@ Bevy's world. Free to change, every frame if you like.
 | `speed_scale: f32` | `1.0` | A multiple of the authored rate. `0` and negatives stop |
 | `order: i32` | `0` | Draw order; lower draws first. Ties keep extraction order |
 | `alpha: f32` | `1.0` | Whole-character fade — part by part, unless [`SsSceneSettings::group_alpha`](#ssscenesettings) is on |
-| `tint: u32` | `0xFFFFFF` | Whole-character tint, `0xRRGGBB`, multiplied in after PartsColor |
+| `tint: u32` | `0xFFFFFF` | Whole-character tint, `0xRRGGBB`, multiplied in after the editor's Part Color |
 | `visible: bool` | `true` | False skips the draw; the timeline keeps running |
 | `culled: bool` | `false` | True skips **the timeline advance** as well as the draw — for an off-screen character |
 | `restart: u32` | `0` | **Bump it** (any change of value) to replay from the head, re-arming the loop count |
@@ -111,11 +112,11 @@ What [`SsTrackCommand`](#motion-blending) built, refreshed every frame and **one
 
 ### `SsCellmapTextures` — runtime texture replacement (optional)
 
-Swap the whole texture a cell map binds — a costume or palette change — for a Bevy image.
+Swap the whole texture a cellmap binds — a costume or palette change — for a Bevy image.
 
 | Field | |
 |---|---|
-| `overrides: HashMap<String, Handle<Image>>` | cell map (or TextureChange-target) name → the image to bind for it |
+| `overrides: HashMap<String, Handle<Image>>` | cellmap (or TextureChange-target: an image a key of the editor's Texture attribute switches to) name → the image to bind for it |
 
 Insert an entry to override, remove it (or the whole component) to restore. An image still loading
 is applied the frame it becomes ready, so a freshly-requested handle is fine. The swap is

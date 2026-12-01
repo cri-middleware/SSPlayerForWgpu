@@ -18,7 +18,7 @@ flowchart LR
 
 順序は必然です。キャラクターは自分のアトラスを*レンダラーに*登録するので、テクスチャを渡す前に新しいデバイス上のレンダラーが存在している必要があります。
 
-再生状態（現在フレーム、ループ回数、再生制御）は CPU 側にあり、どこへも行っていません。巻き戻りません。
+再生状態（現在フレーム、ループ回数、再生制御）は CPU 側にあり、どこへも行っていません。巻き戻りません（Bevy のキャラクターは例外で、後述します）。
 
 `SSRenderer::set_texture`（Rust）や `addTextureFromBitmap`（JavaScript）で登録したテクスチャの復帰はホストの仕事です。ピクセルは誰も保持していないので、レンダラーの復元後に登録し直してください。`Retention::Retain` の `upload_texture`、`addTexture`、`addTextureFromBytes`、`ss_scene_add_texture*`、`load` が取ってきたものは自動で戻り、埋め込みアトラスは手順 3 で `.ssab` から再びデコードされます。
 
@@ -36,7 +36,7 @@ flowchart LR
     }
     ```
 
-    自前で wgpu を組まず `NativeHost`（生のウィンドウハンドル）を使っている Rust ホストは、
+    自前で wgpu を組まず `ssplayer_wgpu::host::NativeHost`（`ffi` フィーチャー。生のウィンドウハンドル）を使っている Rust ホストは、
     `NativeHost::restore_device()` がこの手順一式をラップしています。
 
 === "C"
@@ -86,7 +86,7 @@ flowchart LR
 
 ## 復帰できないもの
 
-**カラーフォーマットの変更はデバイスロストではなく、その場では復帰できません。** シーンのパイプラインは構築時のフォーマットに対して焼かれているため、フォーマットが変わるなら `SSScene` を作り直します。
+**カラーフォーマットの変更はデバイスロストではなく、その場では復帰できません。** シーンのパイプラインは構築時のフォーマットに対して焼かれているため、フォーマットが変わるなら `SSScene` を作り直します。新しいアダプタがウィンドウのフォーマットで表示できず、復帰が失敗したときも同じです。C の `ss_scene_restore_device` は `SS_ERROR_GPU` を返し、JavaScript の `restoreDevice` は reject し、`NativeHost::restore_device` はエラーを返します。シーンは `ss_scene_create`・`create`・`NativeHost::new` から作り直してください。
 
 （Bevy アダプタだけは 1 つ例外を面倒見ています。カメラが HDR に切り替わるとビューのフォーマットが変わり、その変化が起きたフレームでシーンがマスク用も含めてパイプラインを作り直します。）
 

@@ -3,11 +3,13 @@
 1 体のキャラクターで複数のアニメーションを同時に再生し、カットせずに移り変わります。下地に歩行、その上に照準のオーバーレイ、さらにワンショットのリアクションをクロスフェードで。どれも、同じ `.ssab` に入っていれば、アーティストが別々にオーサリングしたアニメーションで構いません。
 
 > [!INFO] どの Face からも使えます
-> このページの例は `SSPlayer` の Rust API です。C の Face では `ss_player_*`、JavaScript の Face では `SsPlayerWeb` の camelCase のメソッド、Bevy アダプタでは `SsTrackCommand` メッセージとして同じ操作があり、スタックの状態は `SsTrackState` から読めます。ただしトラック 0 のアニメーションだけは、Bevy では `SsPlayer::animation` で替えます。`SsPlayer::transition_ms` を設定しておくと、クロスフェードで替わります。[C](../reference/c.md#motion-blending)・[JavaScript](../reference/js.md#motion-blending)・[Bevy](../reference/bevy.md#motion-blending) のリファレンスを参照してください。
+> このページの例は `SSPlayer` の Rust API です。C の Face では `ss_player_*`、JavaScript の Face では `SsPlayerWeb` の camelCase のメソッド、Bevy アダプタでは `SsTrackCommand` メッセージとして同じ操作があり、スタックの状態は `SsTrackState` から読めます。ただしトラック 0 のアニメーションだけは、Bevy では `SsPlayer::animation` で替えます。`SsPlayer::transition_ms` を設定しておくと、クロスフェードで替わります。[C](../reference/c.md#motion-blending)・[JavaScript](../reference/js.md#motion-blending)・[Bevy](../reference/bevy.md#motion-blending) のリファレンスを参照してください。Rust が `TrackBlend` と `TrackSync` を取るところで、C と JavaScript は `0`（`Mix` / `Free`）と `1`（`Additive` / `Start`）を取ります。
+
+このページのアニメーション名は、ご自身のパックのアニメーションの代わりです。
 
 ## モデル：トラックのスタック
 
-トラックは**セットアップポーズ**の上に、昇順に折り重なります。各トラックはアニメーション・**アルファ**（下のポーズに対してどれだけ残るか）・**ブレンドモード**を持ちます。
+トラックは**セットアップポーズ**（キーが無いときの、アーティストが組んだままの各パーツ）の上に、昇順に折り重なります。各トラックはアニメーション・**アルファ**（下のポーズに対してどれだけ残るか）・**ブレンドモード**を持ちます。
 
 ```mermaid
 flowchart BT
@@ -46,7 +48,7 @@ player.clear_track(1)?;
 `clear_track` はトラック 0 を拒否します。代わりに alpha 0 へフェードしてください。キャラクターがセットアップポーズへ収まります。
 
 > [!WARNING] トラック 0 を設定するとスタックが作り直されます
-> `set_animation` はトラック 0 *とインスタンスツリー*を確立するので、載せていたオーバーレイも一緒に消えます。ベースのアニメーションを切り替えたら、オーバーレイを載せ直してください。
+> `set_animation` はトラック 0 *とインスタンスツリー*を確立するので、載せていたオーバーレイも一緒に消えます。ベースのアニメーションを切り替えたら、オーバーレイを載せ直してください。すでに選んでいるアニメーションを選んでも、オーバーレイを含めて何も変わりません。
 
 ## カットではなくフェードする
 
@@ -63,6 +65,8 @@ player.fade_track(0, 0.0, 600.0)?;    // キャラクター全体をセットア
 if let Some(t) = player.track_fade_progress(0) { /* 0..1 */ }
 player.cancel_track_fade(1)?;
 ```
+
+時間は 0 ms より大きくしてください。`0`、負の値、NaN は拒否され（`InvalidParameter`）、何も変わりません。カットしたいときは `set_animation` か `set_track_animation` を使います。
 
 ### トラック 0 のクロスフェードで何が、いつ替わるか
 
@@ -116,7 +120,7 @@ player.crossfade(0, "run", 400.0)?;            // 走りは歩きと同じ位相
 
 * そのあとトラックに載せるすべての操作に効きます。`set_track_animation`・`crossfade`・`add_track_source` で、トラック 0 でも効きます（入ってくるアニメーションは、出ていくアニメーションの位相から始まります）。
 * そろえるのは、アニメーションを載せたときの**1 回だけ**です。その後は両方が 1 つの時計で進むので、尺と速度が同じなら歩調はそろったままです。尺や速度が違えば、またずれていきます。
-* alpha や blend と同じく、トラックの設定です。`set_animation` はすべてのトラックを `Free` に戻すので、ベースのアニメーションを切り替えたら設定し直してください。
+* alpha や blend と同じく、トラックの設定です。別のアニメーションへの `set_animation` はすべてのトラックを `Free` に戻すので、ベースのアニメーションを切り替えたら設定し直してください。
 
 ## トラックの再生設定
 

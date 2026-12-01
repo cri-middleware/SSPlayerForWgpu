@@ -119,9 +119,11 @@ Each viewer — Metal on macOS, DX12 on Windows, Vulkan on Linux — is self-con
 out whole. Inside this repository its CMake runs `cargo build -p ssplayer-wgpu-ffi` and links what
 that leaves in `target/<profile>/`, with the header from `libs/ssplayer-wgpu-ffi/include/`. A copied
 viewer drops that cargo step and points the two paths at what you have instead:
-`bin/libs/<platform>/<arch>/` and `bin/include/` from `scripts/build.sh`, or `lib/` and `include/`
-from a release zip. The macOS shared library is named `@rpath/libssplayer_wgpu.dylib`, so give the
-executable an rpath to the folder that holds it (`BUILD_RPATH` in CMake).
+`bin/libs/<platform>/<arch>/` and `bin/include/` from `scripts/build.sh`, or, on macOS, `lib/` and
+`include/` from a release zip. The Windows zip carries the static library alone, so the DX12
+viewer, which links the DLL, takes `scripts/build.sh`'s. The macOS zip's shared library is named
+`@rpath/libssplayer_wgpu.dylib`, so give the executable an rpath to the folder that holds it
+(`BUILD_RPATH` in CMake).
 
 ## Naming your window
 
@@ -136,7 +138,10 @@ uses and leave the rest null.
 | `SS_WINDOW_XLIB` | the `Window` XID, cast to a pointer | `Display *` (and `screen`) |
 | `SS_WINDOW_WAYLAND` | `wl_surface *` | `wl_display *` |
 
-The window — and its layer, on macOS — must outlive the scene.
+The window — and its layer, on macOS — must outlive the scene. Give the scene a window or layer of
+its own — a child window, or a `CAMetalLayer` placed in your layer tree — not one your renderer
+already presents to: the scene creates its own device and presents to it. On macOS, call
+`ss_scene_create` from the main thread.
 
 > [!WARNING] Under a Wayland compositor, an X11 window is still X11
 > Xwayland means a toolkit that opened an X11 window keeps `SS_WINDOW_XLIB`, whatever the desktop

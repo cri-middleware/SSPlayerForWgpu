@@ -21,6 +21,9 @@ not ask it to, this page is why.
 > because starting one is `play`'s job and `play` rewinds. This split is the SDK's transport
 > contract and is the same on every player in the family.
 
+The samples on this page name animations of your own pack — `attack` and `walk` stand for yours.
+The start pages' `Basic.ssab` has one animation, `anime_1`.
+
 === "Rust"
 
     ```rust
@@ -113,21 +116,29 @@ not ask it to, this page is why.
     playback.frame_rate = 30;
     ```
 
-| Wire value | Direction | Style |
-|---|---|---|
-| `0` | Forward | Normal — jump back to the start, or stop, per the loop count |
-| `1` | Backward | PingPong — turn around and walk back, so one loop is a full round trip |
+| Direction | Wire value |
+|---|---|
+| Forward | `0` |
+| Backward | `1` |
+
+| Style | Wire value |
+|---|---|
+| Normal — jump back to the start, or stop, per the loop count | `0` |
+| PingPong — turn around and walk back, so one loop is a full round trip | `1` |
 
 The `0` / `1` encoding is shared with every sibling player, which is why the C and JavaScript faces
-take integers where Rust takes an enum.
+take integers where Rust takes an enum. The two are set as a pair: to change one, pass the current
+value of the other.
 
 Prefer **speed** over **frame rate**: speed scales the authored timing, while the frame rate
 replaces it.
 
 ## Looping
 
-`count` cycles, then stop. `-1` **or `0`** loops forever. Under ping-pong, one cycle is a full round
-trip.
+`count` cycles, then stop. `-1` **or `0`** loops forever, and so does an animation whose count you
+never set. Under ping-pong, one cycle is a full round trip. While it loops forever,
+`remaining_loops()` is `-1`, and `is_finished()` and `just_finished()` are never true — set a count
+before you wait for a completion.
 
 === "Rust"
 
@@ -163,7 +174,8 @@ A **section** restricts the playhead to a frame range of the current animation; 
 ping-pong turn around inside it.
 
 Set it **after** `set_animation` — frame numbers only mean something inside the animation they were
-measured in, and selecting an animation rebuilds the tree and takes the section with it.
+measured in, and selecting another animation rebuilds the tree and takes the section with it.
+Selecting the animation that is already set changes nothing.
 
 Both ends are included, so a section whose ends are one frame holds that frame. An end outside the
 animation (`-1`, say) stands for its edge on that side. An end before the start, both inside the
@@ -213,12 +225,12 @@ JavaScript throws, and Bevy logs a warning, once.
 ## What survives switching animation or pack
 
 The transport settings belong to the player, not to the animation. They hold across
-`set_animation` and across a new pack (`load`, `set_pack`), and they can be set before the first
-animation. This is the family's behaviour, not this player's invention.
+`set_animation` and across a new pack (`load`; `set_pack` in Rust, `load_ssab` in C and JavaScript),
+and they can be set before the first animation. This is the family's behaviour, not this player's invention.
 
 | Survives `set_animation` and a new pack | Does **not** survive |
 |---|---|
-| speed scale, frame-rate override, playback direction, frame skip | the **section** — frame numbers mean nothing against a different clip |
+| speed scale, frame-rate override, playback direction, sub-frame, frame skip | the **section** — frame numbers mean nothing against a different clip |
 | the loop count | |
 
 ## Asking where playback is
@@ -254,8 +266,9 @@ not the *read*.
 | Sub-frame | on | Interpolates between authored frames, so playback follows the display rate rather than a fixed fps — smooth even in slow motion |
 | Frame skip | on | A long tick crosses several frames at once and lands on the right one, instead of drifting behind. **Every frame stepped through still raises its events** |
 
-Turn sub-frame off for a deliberately stepped, "on-twos" look; turn frame skip off when you need
-exactly one frame advanced per update, whatever the elapsed time.
+Turn sub-frame off for a deliberately stepped, "on-twos" look; turn frame skip off when no frame
+may be skipped. It then advances at most one frame per update, once a frame's worth of time has built
+up, and carries the rest over to the next updates.
 
 | | Rust | C | JavaScript | Bevy |
 |---|---|---|---|---|

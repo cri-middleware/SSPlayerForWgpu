@@ -2,7 +2,7 @@
 
 オーバーライドは、`.ssab` に触れずに、アーティストがオーサリングした内容の上から 1 つの[パーツ](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側)の描画を変更します。**表示**・**セル**・**カラー**の 3 種類と、パーツの現在位置を読む機能があります。
 
-よくある用途：武器の差し替え、被弾時の赤点滅、アクセサリを隠す、ボーンに HP バーを追従させる。
+よくある用途：武器の差し替え、被弾時の赤点滅、アクセサリを隠す、ボーンに HP バーを追従させる。Bevy にはどれもありません。Bevy では[キャラクター全体の tint とアルファ](#whole-character-tint-and-alpha)を使います。
 
 ## パーツを指定する
 
@@ -37,13 +37,13 @@
 set_part_visibility_override(part, hide, cascade)
 ```
 
-リグで効いてくるのが `cascade` です。これを付けると、強制非表示がそのパーツの子孫にも伝播します（上腕だけでなく腕全体）。**キーフレームによる非表示は決してカスケードしないので、サブツリーを隠す方法はこれだけです。** クリアするとアーティストの制御に戻ります。
+リグで効いてくるのが `cascade` です。これを付けると、強制非表示がそのパーツの子孫にも伝播します（上腕だけでなく腕全体）。**キーフレームによる非表示は決してカスケードしないので、サブツリーを隠す方法はこれだけです。** クリアする（`clear_part_visibility_override` / `ss_player_clear_part_visibility_override` / `clearPartVisibilityOverride`）とアーティストの制御に戻ります。
 
 ほかのオーバーライドと同じく、効くのは次の update からです。それより前に読んだ `is_part_hidden` は、直前の update が組んだフレームを返します。
 
 ## セル { #cell }
 
-パックが持つ任意のセルマップの別セルに差し替えます：
+パックが持つ任意のセルマップの別セルに差し替えます。`weapon`・`items`・`sword_02` は、ご自身のパックのパーツ・セルマップ・セルの代わりです：
 
 === "Rust"
 
@@ -69,14 +69,13 @@ set_part_visibility_override(part, hide, cascade)
     player.clearPartCellOverride('weapon');
     ```
 
-`cellmap_names()` と `cell_names(cellmap)` で選択肢を列挙できるので、UI にハードコードせずに提示できます。
+`cellmap_names()` と `cell_names(cellmap)`（C ではインデックスで `ss_player_cellmap_name` / `ss_player_cell_name`、JavaScript では `cellmapNames()` / `cellNames(cellmap)`）で選択肢を列挙できるので、UI にハードコードせずに提示できます。
 
 セルマップがバインドする*テクスチャ*そのものを差し替える（1 パーツのセルではなく、そのセルマップを使う全パーツにまたがる衣装・パレット変更）には、[テクスチャ差し替え](./texture-replacement.md)を参照してください。
 
 ## カラー
 
-カラーオーバーライドは RGBA 値・**ブレンド演算**・**優先度**の 3 つです。パーツ全体に 1 色か、四隅ごとに
-1 色（グラデーション）かの 2 形態があります。
+カラーオーバーライドは、エディタの**パーツカラー**属性がすることを実行時に行います。RGBA 値・**ブレンド演算**・**優先度**の 3 つで、パーツ全体に 1 色か、四隅ごとに 1 色（グラデーション）かの 2 形態があります。`cape` はご自身のパックのパーツの代わりです。
 
 === "Rust"
 
@@ -87,6 +86,7 @@ set_part_visibility_override(part, hide, cascade)
     player.set_part_color_override("body", 0xff0000_80, BlendOp::Mix, OverridePriority::Permanent)?;
 
     // 四隅。それぞれ [r, g, b, a]。順序は左上・右上・左下・右下
+    let corners = [[255, 0, 0, 255], [255, 0, 0, 255], [0, 0, 255, 255], [0, 0, 255, 255]];
     player.set_part_color_override_corners("cape", corners, BlendOp::Mix, OverridePriority::Permanent)?;
 
     player.clear_part_color_override("body")?;
@@ -99,6 +99,7 @@ set_part_visibility_override(part, hide, cascade)
     /* rgba, blend_op（0 = mix）, priority（2 = 恒久） */
     ss_player_set_part_color_override(player, "body", 0xff000080u, 0, 2);
     /* corners: 16 バイト、4 x [r, g, b, a]。左上・右上・左下・右下 */
+    const uint8_t corners[16] = { 255, 0, 0, 255,  255, 0, 0, 255,  0, 0, 255, 255,  0, 0, 255, 255 };
     ss_player_set_part_color_override_corners(player, "cape", corners, 0, 2);
     ss_player_clear_part_color_override(player, "body");
     ss_player_clear_all_part_overrides(player);
@@ -108,7 +109,8 @@ set_part_visibility_override(part, hide, cascade)
 
     ```js
     player.setPartColorOverride('body', 0xff000080, 0 /* mix */, 2 /* 恒久 */);
-    player.setPartColorOverrideCorners('cape', corners /* Uint8Array(16) */, 0, 2);
+    const corners = new Uint8Array([255, 0, 0, 255, 255, 0, 0, 255, 0, 0, 255, 255, 0, 0, 255, 255]);
+    player.setPartColorOverrideCorners('cape', corners, 0, 2);
     player.clearPartColorOverride('body');
     player.clearAllPartOverrides();
     ```
@@ -117,9 +119,9 @@ set_part_visibility_override(part, hide, cascade)
 
 **ブレンド演算**は色とテクセルの合成方法です。**優先度は「どちらが勝つか」ではなく「どれだけの期間生きるか」**を決めます。ここは最初に読むと取り違えやすいところです。
 
-| ブレンド演算 | Rust | 数値（C / JS） |
+| ブレンド演算（エディタの名前） | Rust | 数値（C / JS） |
 |---|---|---|
-| Mix | `BlendOp::Mix`（既定） | `0` |
+| ミックス | `BlendOp::Mix`（既定） | `0` |
 | 乗算 | `BlendOp::Mul` | `1` |
 | 加算 | `BlendOp::Add` | `2` |
 | 減算 | `BlendOp::Sub` | `3` |
@@ -132,11 +134,11 @@ set_part_visibility_override(part, hide, cascade)
 
 衣装の選択なら `Permanent`、モーションと共に終わる状態なら `HoldUntilNextAnimation`、アニメーションが何か言った瞬間に譲るべき微調整なら `OverwriteOnNextKeyframe` を選びます。
 
-オーバーライドにはアニメーションが要ります。`set_animation` の後で呼び、前には呼ばないでください。`set_animation` は表示のオーバーライドをすべて消し、カラーとセルのオーバーライドも `Permanent` 以外はすべて消します。
+オーバーライドにはアニメーションが要ります。`set_animation` の後で呼び、前には呼ばないでください。別のアニメーションへの `set_animation` は表示のオーバーライドをすべて消し、カラーとセルのオーバーライドも `Permanent` 以外はすべて消します。すでに選んでいるアニメーションを選んでも、何も消えません。
 
 > [!NOTE] オーバーライドが届くパーツ
 >
-> カラーは Normal パーツだけ、セルは Normal パーツと Mask パーツ、表示はどのパーツにも効きます。それ以外の種類のパーツ（NULL・メッシュ・インスタンスなど）にカラーやセルを設定しても呼び出しは成功しますが、描画は変わりません。どのオーバーライドも、インスタンスパーツの中のサブアニメーションには届きません。サブアニメーションのパーツはパーツ一覧に無いので、名前も解決されません。
+> カラーは Normal パーツだけ、セルは Normal パーツと Mask パーツ、表示はどのパーツにも効きます。それ以外の種類のパーツ（NULL・メッシュ・インスタンスなど）にカラーやセルを設定しても呼び出しは成功しますが、描画は変わりません。どのオーバーライドも、インスタンスパーツの中のサブアニメーションには届きません。サブアニメーションのパーツはパーツ一覧に無いので、名前も解決されません。Ringo では `body`・`apple`・目・鼻・眉が Normal パーツで、`head`・耳・手・足・しっぽは Mesh パーツです。
 
 ## キャラクター全体の tint とアルファ { #whole-character-tint-and-alpha }
 
@@ -238,7 +240,7 @@ Rust Face では、レイヤーを描くのは `encode_offscreen` です。こ�
 >
 > 上の `hand_r` がまさに罠です。**ボーンにバインドされたメッシュパーツ**（手や顔などの変形パーツ）は、頂点がボーンのスキニングで描かれる一方、パーツ*自身*の変換はセットアップ時のノード位置（多くはキャラクターのルート付近）に留まります。そのため、こうしたパーツに対する `part_transform` は絵ではなくルート付近を返し、追従させた対象はルートに吸い寄せられます。
 >
-> メッシュパーツの位置に追従させたいときは、SpriteStudio 側でその位置に **NULL パーツ**（ボーンポイント／空パーツ）を 1 つ置き、そのパーツに追従させてください。ボーン（armature）やジョイントパーツでも同様です
+> メッシュパーツの位置に追従させたいときは、SpriteStudio 側でその位置に **NULL** か **ボーンポイント** のパーツを 1 つ置き、そのパーツに追従させてください。ボーンやジョイントのパーツでも同様です
 > — いずれも描画される頂点が実際に追う変換を持っています。
 >
 > どのパーツが該当するかを問い合わせれば、「追従先」ピッカーで注意表示や淡色化ができます。**リジッド**（変形のみ）メッシュは正常に追従でき `false` を返します（メッシュ以外のパーツも同様）。

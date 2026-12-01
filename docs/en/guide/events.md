@@ -1,16 +1,20 @@
 # Events and user data
 
 An animator can put markers on the timeline, and the player hands them to you as the playhead
-crosses them. Three kinds:
+crosses them. Three kinds, named after the editor's attributes (see the
+[glossary](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side)):
 
 | Kind | What it carries | Typical use |
 |---|---|---|
 | **User data** | up to four optional values — an integer, a rect, a point, a string | a hit box on frame 12, a spawn point, a state name |
 | **Signal** | a named command plus typed parameters | "the animation says: open the door", with arguments |
-| **Audio** | a sound name, its hashes, and a play count | a footstep, a voice cue |
+| **Audio** — the editor's **Sound** | a sound name, its hashes, and a play count | a footstep, a voice cue |
 
 > [!WARNING] The player never produces sound
 > An audio event says *what* to play and *how many times*. Feed the cue to your own audio stack.
+
+Ringo has none of these. In a checkout of this repository, `./scripts/deploy-examples.sh` converts
+packs that do into `assets/overall/`: `UserData.ssab`, `Signal.ssab` and `Sound.ssab`.
 
 ## Reading them
 
@@ -19,6 +23,8 @@ Read after the update that produced them. What you get is **the events the last 
 === "Rust"
 
     ```rust
+    use ssplayer_wgpu::SsEvent;
+
     scene.update(&mut renderer, &device, &queue, dt, &mut [&mut player]);
 
     for event in player.events() {
@@ -46,6 +52,7 @@ Read after the update that produced them. What you get is **the events the last 
             if (e.has_text)    { /* e.text -- copy it if you keep it */ }
             break;
         case SS_EVENT_SIGNAL:
+            /* e.text is the command id */
             for (uint32_t p = 0; p < e.param_count; p++) {
                 ss_signal_param_data_t param;
                 ss_player_event_signal_param_at(player, i, p, &param);

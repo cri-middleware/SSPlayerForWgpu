@@ -25,13 +25,13 @@ title: C API リファレンス
 
 | | |
 |---|---|
-| `ss_scene_create(desc)` | ウィンドウ上にシーンを構築。失敗時は null |
+| `ss_scene_create(desc)` | `ss_scene_desc_t` が指すウィンドウ上にシーンを構築（[ウィンドウの指定](../start/cpp.md#ウィンドウの指定)を参照。各フィールドはヘッダにあります）。失敗時は null |
 | `ss_scene_destroy(scene)` | 破棄 — **その中の全プレイヤーも** |
 | `ss_scene_create_player(scene)` | キャラクターを追加 |
 | `ss_player_destroy(player)` | 1 体削除。ハンドルの箱はシーンが消えるまで残るので、二重破棄は安全な no-op |
 | `ss_scene_player_count(scene)` | 診断用 |
 
-ハンドルは世代付きです。古い `ss_player_t *` は「破棄済み」に解決し、そのスロットを引き継いだ別のキャラクターには決して解決しません。
+ハンドルは世代付きです。古い `ss_player_t *` は「破棄済み」に解決し、そのスロットを引き継いだ別のキャラクターには決して解決しません。これはシーンが生きているあいだの話です。`ss_scene_destroy` の後は、そのシーンが出したプレイヤーのハンドルはすべて無効で、`ss_player_destroy` にも渡せません。プレイヤーはシーンより先に破棄するか、破棄しないでください。
 
 ## フレーム
 
@@ -155,7 +155,7 @@ title: C API リファレンス
 
 | | |
 |---|---|
-| `ss_player_cellmap_texture_count(player, pack)` / `ss_player_cellmap_texture_name(player, pack, i)` | 差し替え可能な名前：セルマップと TextureChange の差し先の両方 |
+| `ss_player_cellmap_texture_count(player, pack)` / `ss_player_cellmap_texture_name(player, pack, i)` | 差し替え可能な名前：セルマップとTextureChange の差し先（エディタのテクスチャ変更属性のキーが切り替える画像）の両方 |
 | `ss_player_set_cellmap_texture(player, pack, name, rgba, w, h)` | straight-alpha RGBA8 で差し替え。**`rgba` に NULL で元に戻す** |
 | `ss_player_is_cellmap_overridden(player, pack, name)` | 現在オーバーライドされているか |
 

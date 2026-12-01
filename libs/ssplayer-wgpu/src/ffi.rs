@@ -1439,7 +1439,8 @@ pub unsafe extern "C" fn ss_player_sub_frame_enabled(handle: *mut SsPlayer) -> b
 }
 
 /// True (the default) keeps playback on the wall clock by dropping frames under
-/// load; false advances exactly one frame per `ss_scene_update`.
+/// load; false advances at most one frame per `ss_scene_update`, once a frame's
+/// worth of time has built up.
 ///
 /// # Safety
 /// `handle` must be a live handle or null.

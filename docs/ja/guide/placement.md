@@ -39,10 +39,10 @@ Player は与えられたターゲットに**オーサリング時のスケー�
     use ssplayer_wgpu::{Align, Fit, Placement};
 
     // contain で中央 — 既定値。
-    player.fit_into(width, height, &Placement::default());
+    player.fit_into(width as f32, height as f32, &Placement::default());
 
     // パネルを埋めてはみ出させ、下端に合わせる。
-    let placed = player.fit_into(width, height, &Placement {
+    let placed = player.fit_into(width as f32, height as f32, &Placement {
         fit: Fit::Cover,
         align: Align::Bottom,
         ..Default::default()
@@ -86,7 +86,7 @@ Player は与えられたターゲットに**オーサリング時のスケー�
 
 これは絵を実測しない、という意図的な選択です。実測するとロード時に全フレームを焼くことになり、再生中にサイズが変わってしまいます。オーサリング時のキャンバスは読み出しコストがゼロで、再生中に動かず、余白をどこに置くかを作者が決めた結果そのものです — 地面に立つよう作られたキャラクターは、頭上の余白をそのまま保ちます。
 
-キャンバスはアニメーションごとに持つもので、同じパックの中でも違うことがあります — Ringo の `dead` は幅 1300 で、ほかのアニメーションは 800 です。そのため切り替えの後にフィットし直すと、キャラクターの大きさが変わることがあります。パック全体で大きさを揃えたいときは、最初の `setAnimation` の後にキャンバスを一度だけ読み、以後はそれを `frame` として渡してください。
+キャンバスはアニメーションごとに持つもので、同じパックの中でも違うことがあります — Ringo の `dead` は幅 1300 で、ほかのアニメーションの多くは 800 です。そのため切り替えの後にフィットし直すと、キャラクターの大きさが変わることがあります。パック全体で大きさを揃えたいときは、最初の `setAnimation` の後にキャンバスを一度だけ読み、以後はそれを `frame` として渡してください。
 
 === "Rust"
 
@@ -95,7 +95,7 @@ Player は与えられたターゲットに**オーサリング時のスケー�
     let rect = player.canvas_rect();
 
     // 自分で実測した、あるいは決め打ちの、もっと狭いボックスを渡すこともできます。
-    player.fit_into(width, height, &Placement {
+    player.fit_into(width as f32, height as f32, &Placement {
         frame: Some(ssplayer_wgpu::Rect { x: -100.0, y: -200.0, width: 200.0, height: 200.0 }),
         ..Default::default()
     });
@@ -141,7 +141,7 @@ Player は与えられたターゲットに**オーサリング時のスケー�
 
 ## フィットしない場合
 
-**潰れたボックス**（`width` か `height` が 0、または面積の無い `frame`）、**アニメーションが未設定**、`fit: none` の 3 つは同じ経路を通ります。フィットせず、原点はビューの中央、スケールは（呼び出し側の `scale` を掛ける前の値で）
+**潰れたボックス**（`width` か `height` が 0、または面積の無い `frame`）、**アニメーションが未設定**（`frame` を渡していないとき）、`fit: none` の 3 つは同じ経路を通ります。フィットせず、原点はビューの中央、スケールは（呼び出し側の `scale` を掛ける前の値で）
 1 です。どれもエラーではありません — 計測前のボックスをレイアウトしたホストは、ボックスにサイズがついた瞬間にアニメーションを取り戻せます。
 
 **エラーになる**のは `fit` や `align` が未知の値だった場合です。C Face は `SS_ERROR_INVALID_ARGUMENT` を返し、JavaScript Face は受け付ける値を挙げて throw します。黙って中央に寄せてしまうと、見つけられないバグになるからです。

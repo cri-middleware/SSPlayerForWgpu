@@ -64,6 +64,8 @@ fn setup(mut commands: Commands, asset_server: Res<AssetServer>) {
 | `SsTransform` | `x`, `y`, `scale_x`, `scale_y`, `rotation` | ゼロ |
 | `SsPlayback` | `playing`, `speed_scale`, `order`, `alpha`, `tint`, `visible`, `culled`, `restart`, `direction`, `style`, `loop_count`, `frame_rate`, `frame_skip_enabled`, `sub_frame_enabled`, `animation_section` | ゼロ |
 
+`SsTransform` の `x` と `y` はビューの中央からのピクセルで、`y` は Bevy と違って**下向き**です。
+
 Bevy の `Transform` では**ありません**。あちらは 3D アフィンで、Player の 5 つのスカラーへの分解は非可逆だからです。連動させたい場合はコピーするシステムを 1 つ書いてください。どちらを正とするかはあなたが決められます。
 
 ## ファイルをどこに置くか
@@ -103,7 +105,7 @@ fn play_sounds(mut events: MessageReader<SsEventMessage>) {
 | 経路 | 種類 | 用途 |
 |---|---|---|
 | `SsPlaybackState` コンポーネント | ポーリング | 現在の `frame_no`、アニメーションが終了したかどうか（`finished`）、前向きに進んでいるか（`playing_forward`） |
-| `SsEventMessage` | `MessageReader` | タイムラインイベント（ユーザーデータ・シグナル・オーディオ） |
+| `SsEventMessage` | `MessageReader` | タイムラインイベント（ユーザーデータ・シグナル・オーディオ。[イベントとユーザーデータ](../guide/events.md)） |
 | `SsStarted` / `SsFinished` / `SsLooped` | `MessageReader` | 再生開始・再生完了・ループ境界のエッジ |
 
 どちらも**1 フレーム遅れ**です。再生はレンダーワールドで、そのフレームの `Update` より後に動くためです。

@@ -21,7 +21,7 @@ The order is forced: a character registers its atlases *into the renderer*, so t
 exist on the new device before anything can hand it a texture.
 
 Playback state — the current frame, the loop count, transport — is CPU-side and never went
-anywhere. Nothing rewinds.
+anywhere. Nothing rewinds (Bevy's characters excepted, below).
 
 A texture you registered with `SSRenderer::set_texture` (Rust) or `addTextureFromBitmap`
 (JavaScript) is yours to repair: nothing keeps its pixels, so register it again once the renderer
@@ -43,8 +43,9 @@ own, and embedded atlases are decoded again from the `.ssab` in step 3.
     }
     ```
 
-    A Rust host that used `NativeHost` (a raw window handle rather than its own wgpu setup) gets
-    `NativeHost::restore_device()`, which wraps the whole sequence.
+    A Rust host that used `ssplayer_wgpu::host::NativeHost` (the `ffi` feature: a raw window
+    handle rather than its own wgpu setup) gets `NativeHost::restore_device()`, which wraps the
+    whole sequence.
 
 === "C"
 
@@ -103,6 +104,10 @@ own, and embedded atlases are decoded again from the `.ssab` in step 3.
 
 **A change of colour format is not a device loss and cannot be recovered in place.** The scene's
 pipelines are baked against the format it was built with, so a new format means a new `SSScene`.
+The same goes for a restore whose new adapter cannot present the window's format: C's
+`ss_scene_restore_device` returns `SS_ERROR_GPU`, JavaScript's `restoreDevice` rejects and
+`NativeHost::restore_device` returns an error, and the scene is rebuilt from `ss_scene_create`,
+`create` or `NativeHost::new`.
 
 (The Bevy adapter has one exception it handles for you: a camera switching to HDR changes the view
 format, and the scene rebuilds its pipelines on the frame that happens — mask pipelines included.)
