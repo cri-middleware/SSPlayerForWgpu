@@ -1,6 +1,6 @@
 # Part overrides
 
-An override changes what one part draws, on top of what the animator authored, without touching the
+An override changes what one [part](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) draws, on top of what the animator authored, without touching the
 `.ssab`. Three kinds — **visibility**, **cell** and **colour** — plus a read-only lookup of where a
 part currently is.
 

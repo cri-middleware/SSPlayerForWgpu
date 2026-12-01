@@ -2,6 +2,9 @@
 
 どの Face も再生するファイルは同じ **`.ssab`** で、アーティストが作業する `.sspj` から**事前に**コンバートしたものです。**この Player は実行時に一切変換せず、コンバータも同梱しません。** `.sspj` は SpriteStudio **7.6 以上**で作成したものが対象です。
 
+> [!NOTE]
+> パーツ、セルマップ、アニメーションパック、ラベルといった SpriteStudio の用語は、SpriteStudio Docs ポータルの [用語集](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側) で説明しています。
+
 ## 自分のデータを変換する
 
 | ツール | 用途 |
