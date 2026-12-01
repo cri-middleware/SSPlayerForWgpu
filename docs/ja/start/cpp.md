@@ -91,7 +91,7 @@ target_link_libraries(myapp PRIVATE
 [`examples/viewer-metal-cpp/CMakeLists.txt`](https://github.com/cri-middleware/SSPlayerForWgpu/blob/main/examples/viewer-metal-cpp/CMakeLists.txt)
 を参照してください。
 
-ビューア（macOS では Metal、Windows では DX12、Linux では Vulkan）は、それぞれ丸ごとコピーして持ち出せる程度に自己完結しています。このリポジトリの中では、CMake が `cargo build -p ssplayer-wgpu-ffi` を実行し、`target/<profile>/` にできたものをリンクし、ヘッダは `libs/ssplayer-wgpu-ffi/include/` から読みます。持ち出したビューアでは、この cargo の手順を外し、2 つのパスを手元にあるものへ向け直します。`scripts/build.sh` なら `bin/libs/<platform>/<arch>/` と `bin/include/`、リリースの zip なら `lib/` と `include/` です。macOS の共有ライブラリの名前は `@rpath/libssplayer_wgpu.dylib` なので、実行ファイルにそのフォルダへの rpath を付けます（CMake なら `BUILD_RPATH`）。
+ビューア（macOS では Metal、Windows では DX12、Linux では Vulkan）は、それぞれ丸ごとコピーして持ち出せる程度に自己完結しています。このリポジトリの中では、CMake が `cargo build -p ssplayer-wgpu-ffi` を実行し、`target/<profile>/` にできたものをリンクし、ヘッダは `libs/ssplayer-wgpu-ffi/include/` から読みます。持ち出したビューアでは、この cargo の手順を外し、2 つのパスを手元にあるものへ向け直します。`scripts/build.sh` なら `bin/libs/<platform>/<arch>/` と `bin/include/`、macOS ではリリースの zip の `lib/` と `include/` も使えます。Windows の zip には静的ライブラリしか入っていないので、DLL をリンクする DX12 ビューアには `scripts/build.sh` のものを使います。macOS の zip の共有ライブラリの名前は `@rpath/libssplayer_wgpu.dylib` なので、実行ファイルにそのフォルダへの rpath を付けます（CMake なら `BUILD_RPATH`）。
 
 ## ウィンドウの指定
 
@@ -105,7 +105,7 @@ target_link_libraries(myapp PRIVATE
 | `SS_WINDOW_XLIB` | `Window` XID をポインタにキャストしたもの | `Display *`（＋ `screen`） |
 | `SS_WINDOW_WAYLAND` | `wl_surface *` | `wl_display *` |
 
-ウィンドウ（macOS ではそのレイヤーも）はシーンより長生きしている必要があります。
+ウィンドウ（macOS ではそのレイヤーも）はシーンより長生きしている必要があります。シーンには専用のウィンドウかレイヤー（子ウィンドウや、レイヤーツリーに置いた `CAMetalLayer`）を渡し、自前のレンダラがすでに表示に使っているものは渡さないでください。シーンは自分のデバイスを作って、そこへ表示します。macOS では `ss_scene_create` をメインスレッドから呼んでください。
 
 > [!WARNING] Wayland 上でも X11 ウィンドウは X11 のまま
 > Xwayland があるため、X11 ウィンドウを開いたツールキットはデスクトップセッションが何であれ

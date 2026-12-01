@@ -11,11 +11,15 @@ animator authored separately, as long as they are in the same `.ssab`.
 > animation, which Bevy changes through `SsPlayer::animation` alone, crossfading when
 > `SsPlayer::transition_ms` is set. See the
 > [C](../reference/c.md#motion-blending), [JavaScript](../reference/js.md#motion-blending) and
-> [Bevy](../reference/bevy.md#motion-blending) references.
+> [Bevy](../reference/bevy.md#motion-blending) references. Where Rust takes `TrackBlend` and
+> `TrackSync`, C and JavaScript take `0` (`Mix` / `Free`) and `1` (`Additive` / `Start`).
+
+The animation names on this page stand for animations of your own pack.
 
 ## The model: a stack of tracks
 
-Tracks fold onto the **setup pose** in ascending order. Each track has an animation, an **alpha**
+Tracks fold onto the **setup pose** — each part as the artist set it up, before any key — in
+ascending order. Each track has an animation, an **alpha**
 (how much of it survives onto the pose below) and a **blend mode**.
 
 ```mermaid
@@ -60,7 +64,8 @@ setup pose.
 
 > [!WARNING] Setting track 0 rebuilds the stack
 > `set_animation` establishes track 0 *and the instance tree*, so any overlay you had laid on
-> goes with it. Re-apply overlays after switching the base animation.
+> goes with it. Re-apply overlays after switching the base animation. Selecting the animation
+> already set changes nothing, overlays included.
 
 ## Fading, rather than cutting
 
@@ -77,6 +82,9 @@ player.fade_track(0, 0.0, 600.0)?;    // settle the whole character onto the set
 if let Some(t) = player.track_fade_progress(0) { /* 0..1 */ }
 player.cancel_track_fade(1)?;
 ```
+
+A duration must be above 0 ms: `0`, a negative value or NaN is refused (`InvalidParameter`) and
+changes nothing. For a cut, use `set_animation` or `set_track_animation`.
 
 ### What a crossfade on track 0 changes, and when
 
@@ -154,8 +162,8 @@ player.crossfade(0, "run", 400.0)?;            // run starts at the walk's phase
   phase.
 * It aligns **once**, when the animation is laid. Both then run on one clock, so animations of
   the same length and speed stay in step; different lengths or speeds drift apart again.
-* It belongs to the track, like its alpha and blend: `set_animation` resets every track to
-  `Free`, so set it again after switching the base animation.
+* It belongs to the track, like its alpha and blend: `set_animation` of another animation resets
+  every track to `Free`, so set it again after switching the base animation.
 
 ## A track's playback settings
 

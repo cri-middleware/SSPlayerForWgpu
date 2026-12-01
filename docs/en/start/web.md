@@ -47,6 +47,10 @@ defineSsPlayerWebGPUElement(); // registers <ss-player-webgpu>
 <ss-player-webgpu src="/assets/Basic.ssab" autoplay style="width:360px;height:360px"></ss-player-webgpu>
 ```
 
+`src` names a `.ssab` your server serves — [Preparing assets](./assets.md) makes one — and the page
+has to come over http(s), since the element fetches it. Without a bundler, import the package from
+a CDN instead, as [`examples/cdn`](https://github.com/cri-middleware/SSPlayerForWgpu/tree/main/examples/cdn) does.
+
 | Attribute | Meaning |
 |---|---|
 | `src` | URL of the `.ssab` — reference or embedded export, either works |

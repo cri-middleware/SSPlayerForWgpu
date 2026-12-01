@@ -73,6 +73,9 @@ defaults.
 | `SsTransform` | `x`, `y`, `scale_x`, `scale_y`, `rotation` | Free |
 | `SsPlayback` | `playing`, `speed_scale`, `order`, `alpha`, `tint`, `visible`, `culled`, `restart`, `direction`, `style`, `loop_count`, `frame_rate`, `frame_skip_enabled`, `sub_frame_enabled`, `animation_section` | Free |
 
+`SsTransform`'s `x` and `y` are pixels from the view's centre, and `y` runs **downward**, unlike
+Bevy's.
+
 It is **not** Bevy's `Transform`: that is a 3D affine, and decomposing it into the player's five
 scalars is lossy. If you want the two linked, write the one system that copies across — you keep the
 choice of which is authoritative.
@@ -126,7 +129,7 @@ fn play_sounds(mut events: MessageReader<SsEventMessage>) {
 | Surface | Kind | Use it for |
 |---|---|---|
 | `SsPlaybackState` component | Polled | the current `frame_no`, whether the animation has `finished`, and whether it is `playing_forward` |
-| `SsEventMessage` | `MessageReader` | timeline events — user data, signals, audio cues |
+| `SsEventMessage` | `MessageReader` | timeline events — user data, signals, audio cues ([Events and user data](../guide/events.md)) |
 | `SsStarted` / `SsFinished` / `SsLooped` | `MessageReader` | the one-shot start, completion and loop edges |
 
 Both are **one frame behind**: what you read this frame is what playback produced last

@@ -5,7 +5,8 @@ An override changes what one [part](https://cri-middleware.github.io/SpriteStudi
 part currently is.
 
 Typical uses: swapping a weapon, tinting a character red on damage, hiding an accessory, hanging a
-health bar off a bone.
+health bar off a bone. Bevy has none of these: on Bevy, the
+[whole-character tint and alpha](#whole-character-tint-and-alpha) are the tools.
 
 ## Naming a part
 
@@ -45,14 +46,17 @@ set_part_visibility_override(part, hide, cascade)
 
 `cascade` is what makes this useful on a rig: with it, force-hiding a part hides everything parented
 under it — a whole arm, not just the upper arm. **A keyframe hide never cascades, so this is the only
-way to hide a sub-tree.** Clearing puts the part back under the animator's control.
+way to hide a sub-tree.** Clearing (`clear_part_visibility_override` /
+`ss_player_clear_part_visibility_override` / `clearPartVisibilityOverride`) puts the part back under
+the animator's control.
 
 Like every override, it shows from the next update: `is_part_hidden` read before then reports the
 frame the last update built.
 
 ## Cell
 
-Swap the image a part draws for another cell of any cell map the pack has:
+Swap the image a part draws for another cell of any cellmap the pack has. `weapon`, `items` and
+`sword_02` stand for a part, a cellmap and a cell of your own pack:
 
 === "Rust"
 
@@ -78,16 +82,18 @@ Swap the image a part draws for another cell of any cell map the pack has:
     player.clearPartCellOverride('weapon');
     ```
 
-`cellmap_names()` and `cell_names(cellmap)` list what is available, so a UI can offer the choices
-rather than hard-coding them.
+`cellmap_names()` and `cell_names(cellmap)` (`ss_player_cellmap_name` / `ss_player_cell_name` by
+index in C, `cellmapNames()` / `cellNames(cellmap)` in JavaScript) list what is available, so a UI
+can offer the choices rather than hard-coding them.
 
-To swap the whole *texture* a cell map binds — a costume or palette change across every part that
+To swap the whole *texture* a cellmap binds — a costume or palette change across every part that
 uses it, rather than one part's cell — see [Texture replacement](./texture-replacement.md).
 
 ## Colour
 
-A colour override is an RGBA value, a **blend operation** and a **priority**. There are two shapes:
-one colour for the whole part, or one per corner for a gradient.
+A colour override does at runtime what the editor's **Part Color** attribute does: an RGBA value,
+a **blend operation** and a **priority**. There are two shapes: one colour for the whole part, or
+one per corner for a gradient. `cape` stands for a part of your own pack.
 
 === "Rust"
 
@@ -98,6 +104,7 @@ one colour for the whole part, or one per corner for a gradient.
     player.set_part_color_override("body", 0xff0000_80, BlendOp::Mix, OverridePriority::Permanent)?;
 
     // Four corners, [r, g, b, a] each, in the order left-top, right-top, left-bottom, right-bottom
+    let corners = [[255, 0, 0, 255], [255, 0, 0, 255], [0, 0, 255, 255], [0, 0, 255, 255]];
     player.set_part_color_override_corners("cape", corners, BlendOp::Mix, OverridePriority::Permanent)?;
 
     player.clear_part_color_override("body")?;
@@ -110,6 +117,7 @@ one colour for the whole part, or one per corner for a gradient.
     /* rgba, blend_op (0 = mix), priority (2 = permanent) */
     ss_player_set_part_color_override(player, "body", 0xff000080u, 0, 2);
     /* corners: 16 bytes, 4 x [r, g, b, a], left-top, right-top, left-bottom, right-bottom */
+    const uint8_t corners[16] = { 255, 0, 0, 255,  255, 0, 0, 255,  0, 0, 255, 255,  0, 0, 255, 255 };
     ss_player_set_part_color_override_corners(player, "cape", corners, 0, 2);
     ss_player_clear_part_color_override(player, "body");
     ss_player_clear_all_part_overrides(player);
@@ -119,7 +127,8 @@ one colour for the whole part, or one per corner for a gradient.
 
     ```js
     player.setPartColorOverride('body', 0xff000080, 0 /* mix */, 2 /* permanent */);
-    player.setPartColorOverrideCorners('cape', corners /* Uint8Array(16) */, 0, 2);
+    const corners = new Uint8Array([255, 0, 0, 255, 255, 0, 0, 255, 0, 0, 255, 255, 0, 0, 255, 255]);
+    player.setPartColorOverrideCorners('cape', corners, 0, 2);
     player.clearPartColorOverride('body');
     player.clearAllPartOverrides();
     ```
@@ -129,12 +138,12 @@ one colour for the whole part, or one per corner for a gradient.
 **Blend op** is how the colour combines with the texel. **Priority is not about who wins — it is
 about how long the override lives**, which is the part most people get wrong on the first read.
 
-| Blend op | Rust | Wire (C / JS) |
+| Blend op (the editor's name) | Rust | Wire (C / JS) |
 |---|---|---|
 | Mix | `BlendOp::Mix` (default) | `0` |
-| Multiply | `BlendOp::Mul` | `1` |
-| Add | `BlendOp::Add` | `2` |
-| Subtract | `BlendOp::Sub` | `3` |
+| Multiplication | `BlendOp::Mul` | `1` |
+| Addition | `BlendOp::Add` | `2` |
+| Subtraction | `BlendOp::Sub` | `3` |
 
 | Priority | Rust | Wire | Lives until |
 |---|---|---|---|
@@ -146,13 +155,16 @@ Pick `Permanent` for a costume choice, `HoldUntilNextAnimation` for a state that
 motion, `OverwriteOnNextKeyframe` for a nudge that should yield the moment the animator says
 something.
 
-Overrides need an animation: call them after `set_animation`, never before. `set_animation` clears
-every visibility override, and every colour and cell override except `Permanent`.
+Overrides need an animation: call them after `set_animation`, never before. `set_animation` of
+another animation clears every visibility override, and every colour and cell override except
+`Permanent`; selecting the animation already set clears nothing.
 
 > [!NOTE] Which parts an override reaches
 >
 > Colour: Normal parts only. Cell: Normal and Mask parts. Visibility: any part. A colour or cell
 > override on any other kind of part (null, mesh, instance, …) returns success and changes nothing.
+> In Ringo, `body`, `apple`, the eyes, the nose and the brows are Normal parts; `head`, the ears,
+> hands, legs and tail are Mesh parts.
 > None of them reach into an instance part's sub-animation: its parts are not in the part list, so
 > their names do not resolve.
 
@@ -275,9 +287,8 @@ Three things to know about the numbers:
 > setup node position, usually near the character root. So `part_transform` on such a part reports
 > the root, not the visible art, and a follower pinned to it snaps to the root.
 >
-> To follow the position of a mesh part, add a **null part** (a bone-point / empty part) at that
-> spot in SpriteStudio and follow that part instead. A bone (armature) or joint part works the same
-> way — each carries a transform the drawn vertices actually track.
+> To follow the position of a mesh part, add a **NULL** or **BonePoint** part at that spot in
+> SpriteStudio and follow that part instead. A bone or joint part works the same way — each carries a transform the drawn vertices actually track.
 >
 > Ask which parts are affected so a "follow this part" picker can warn or grey them out. A **rigid**
 > (deform-only) mesh follows correctly and reports `false`, as does every non-mesh part.

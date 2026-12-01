@@ -44,10 +44,10 @@ across the SpriteStudio Player family.
     use ssplayer_wgpu::{Align, Fit, Placement};
 
     // Contain, centred — the default.
-    player.fit_into(width, height, &Placement::default());
+    player.fit_into(width as f32, height as f32, &Placement::default());
 
     // Fill the panel and let it spill, anchored at the bottom.
-    let placed = player.fit_into(width, height, &Placement {
+    let placed = player.fit_into(width as f32, height as f32, &Placement {
         fit: Fit::Cover,
         align: Align::Bottom,
         ..Default::default()
@@ -96,7 +96,7 @@ to read, holds still while the animation plays, and is where the author decided 
 belongs — a character authored standing on the ground keeps the headroom above it.
 
 Each animation carries its own canvas, and one pack's can differ — Ringo's `dead` is 1300 wide where
-its other animations are 800 — so fitting again after a switch can rescale the character. To keep
+most of its other animations are 800 — so fitting again after a switch can rescale the character. To keep
 one scale across a pack, read the canvas once after the first `setAnimation` and pass it as the
 `frame` from then on.
 
@@ -107,7 +107,7 @@ one scale across a pack, read the canvas once after the first `setAnimation` and
     let rect = player.canvas_rect();
 
     // Or fit something tighter that you measured or authored yourself.
-    player.fit_into(width, height, &Placement {
+    player.fit_into(width as f32, height as f32, &Placement {
         frame: Some(ssplayer_wgpu::Rect { x: -100.0, y: -200.0, width: 200.0, height: 200.0 }),
         ..Default::default()
     });
@@ -159,7 +159,7 @@ it, so calling it every frame is also fine if that is simpler than tracking chan
 
 ## When it does not fit
 
-A **collapsed box** (a `width` or `height` of 0, or a `frame` with no area), an **animation that is not set up**, and `fit: none` all
+A **collapsed box** (a `width` or `height` of 0, or a `frame` with no area), an **animation that is not set up** (when you supply no `frame`), and `fit: none` all
 take the same path: no fit, origin at the view's centre, scale 1 before your own `scale`. None of
 them is an error — a host that lays out a box before it has measured it gets its animation back the
 moment the box has a size.

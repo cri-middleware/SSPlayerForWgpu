@@ -81,7 +81,7 @@ pub const SDK_VERSION: &str;  // リンクしている SpriteStudio-SDK のバ�
 
 ## エラー
 
-ロードは `Result<(), SSRuntimeError>` を返し、**`.ssab` 本体が読めなかったときだけ**失敗します。それ以外に届かなかったものは `missing_assets()` にあります。
+ロードは `Result<(), SSRuntimeError>` を返し、**`.ssab` 本体が読めなかったときだけ**失敗します。それ以外に届かなかったものは `missing_assets()` にあります。`.ssab` の中身は検証しないので、自分で変換したパックか信頼できるパックだけをロードしてください。
 
 オーバーライドやトラック系の多くも `Result<(), SSRuntimeError>` を返し、何もロードされていないか名前が解決できない場合に `Err` になります。
 

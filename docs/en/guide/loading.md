@@ -46,9 +46,9 @@ textures yourself.
 Three things, not one — and the second is the one that bites:
 
 1. **The pack**, from the path or URL you gave.
-2. **Its atlases, from both texture tables.** A draw batch's texture key is a cell map's name hash
-   for an ordinary part, but a *texture file name*'s hash for a part the artist gave a
-   **TextureChange** (`TCHG`). A host that reads only the cell maps misses the second table, and it
+2. **Its atlases, from both texture tables.** A draw batch's texture key is a cellmap's name hash
+   for an ordinary part, but a *texture file name*'s hash for a part the artist keyed with the
+   **Texture** attribute (TextureChange, `TCHG`). A host that reads only the cellmaps misses the second table, and it
    fails quietly: the part falls back to a 1×1 white texture, so it draws as a white silhouette
    with no error, no warning and no counter moving.
 3. **Sibling packs**, for instance parts — a character that plays another character's animation
@@ -78,8 +78,9 @@ On the JavaScript face the page's context holds the device from the start, so
 
 ## What did not arrive: `missing`, not an error
 
-**A load fails only when the `.ssab` itself is unreadable.** One missing atlas must not cost you the
-character, so everything else that did not arrive comes back as a list you can branch on.
+**A load fails only when the `.ssab` itself cannot be read.** One missing atlas must not cost you the
+character, so everything else that did not arrive comes back as a list you can branch on. The bytes
+of the `.ssab` are not validated: load only packs you converted or trust.
 
 === "Rust"
 
@@ -127,7 +128,7 @@ beside the `.ssab`, is better served by one `load` with a reader: see [In a brow
 
     ```rust
     player.load_ssab("Character", &bytes)?;   // register and make it the selected pack
-    player.add_ssab("Effect", &other)?;       // register only, for instance parts to find
+    player.add_ssab("Effect", &other)?;       // register only, under the name instance parts use
     ```
 
 === "C"
@@ -145,7 +146,10 @@ beside the `.ssab`, is better served by one `load` with a reader: see [In a brow
     ```
 
 The name you register a sibling pack under is the name its instance parts refer to — the one the
-exporter wrote into the `.ssab` — so `loadSsab` and `addSsab` take `null` to keep it. Register
+exporter wrote into the `.ssab`, which is its file stem: `Ringo` for the `Ringo.ssab` whose animation
+`Ringo_tyu.ssab`'s instance parts play. Rust and C take that name as you give it, and a wrong one
+leaves those parts empty without a report; `loadSsab` and `addSsab` take `null` to read it from the
+bytes. Register
 siblings before `set_animation`, which is when the tree looks them up. Registering a sibling pack
 *before* the load also works: the walk skips a pack the player already has.
 
@@ -165,12 +169,12 @@ against `baseUrl`.
 ## Supplying textures yourself
 
 Where the host owns the images — an engine with an asset system, a texture atlas you built, a CDN
-fetch you already made — hand them over **keyed by the image, not by the cell map that names it**.
+fetch you already made — hand them over **keyed by the image, not by the cellmap that names it**.
 The texture map is **device-scoped**, so a pack shown five times is uploaded once.
 
-> [!WARNING] A cell map's hash names a slot, not an image
+> [!WARNING] A cellmap's hash names a slot, not an image
 > Some tools name the atlas `spritemap1.png` in every project they export, so two packs from two
-> projects ask for the same cell map hash and mean two different atlases. Register by that hash
+> projects ask for the same cellmap hash and mean two different atlases. Register by that hash
 > and the second pack looks already-supplied: its own pixels are dropped and its parts draw the
 > first pack's atlas. Ask the player for the key instead — it answers with an identity for the
 > image. After a `load`, two packs that really do share a file still share one upload; packs
@@ -179,14 +183,19 @@ The texture map is **device-scoped**, so a pack shown five times is uploaded onc
 === "Rust"
 
     ```rust
-    // `texture.slot` names the slot in the pack; the key is what the renderer is keyed by.
-    let key = player.texture_key(pack, texture.slot);
+    use ssplayer_wgpu::{AlphaMode, Retention};
 
-    // A view you own. The player never takes ownership of a GPU texture.
-    renderer.set_texture(&device, key, &view, (width, height), AlphaMode::Straight);
+    // `None` is the selected pack; repeat with each sibling pack's name.
+    for texture in player.textures(None).unwrap_or_default() {
+        // `texture.slot` names the slot in the pack; the key is what the renderer is keyed by.
+        let key = player.texture_key(None, texture.slot);
 
-    // Or let it upload for you, from straight-alpha RGBA8.
-    renderer.upload_texture(&device, &queue, key, &rgba, (width, height), Retention::Retain);
+        // A view you own. The player never takes ownership of a GPU texture.
+        renderer.set_texture(&device, key, &view, (width, height), AlphaMode::Straight);
+
+        // Or let it upload for you, from straight-alpha RGBA8.
+        renderer.upload_texture(&device, &queue, key, &rgba, (width, height), Retention::Retain);
+    }
     ```
 
 === "C"
@@ -241,7 +250,12 @@ contract is fixed and tested:
 3. *then* `set_base(src)` once, and every path after that is a **bare name** relative to it.
 
 Resolving is your job, because only you know whether you are holding a filesystem path, a URL or an
-archive key.
+archive key. What each method does is in the
+[`AssetLoader` rustdoc](https://cri-middleware.github.io/SSPlayerForWgpu/api/ssplayer_wgpu/trait.AssetLoader.html),
+and the Bevy adapter's
+[`asset.rs`](https://github.com/cri-middleware/SSPlayerForWgpu/blob/main/libs/ssplayer-bevy/src/asset.rs)
+is a whole one. `load_with` is `async`: drive it on the executor your host already runs, or
+`pollster::block_on` in a plain program.
 
 > [!NOTE] Do not reach for `std::fs` instead
 > It compiles on wasm32 and fails at runtime, and it cannot open a file that is inside an archive.

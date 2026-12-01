@@ -43,7 +43,7 @@ spawn すれば他の 4 つが既定値で付きます。
 * 同じハンドルを使うキャラクター同士は、パックのパースを 1 回、アトラスごとの GPU テクスチャを 1 枚だけ共有します。テクスチャはコピーせず Player に貸します。
 * Bevy の `file_watcher` フィーチャーを有効にすると、`.ssab` や兄弟パックを変更したときはそれを再生しているキャラクターを組み直し、アトラスを変更したときはその場で貸し直します。
 * `SsPack::pack()` はパース済みのパックで、名前と `animation_names()` を取れます。
-* `SsPackLoader` はプラグインが `.ssab` 用に登録するローダーです。ロードに失敗しうるのは `.ssab` 自体だけで — 読めなければ `SsPackLoadError::Io`、有効なパックでなければ `::Parse` — Bevy はそれを `AssetLoadFailedEvent<SsPack>` として通知します。届かなかった兄弟パックはエラーではなく、それを再生するインスタンスパーツが表示されないだけです。
+* `SsPackLoader` はプラグインが `.ssab` 用に登録するローダーです。ロードに失敗しうるのは `.ssab` 自体だけで — 読めなければ `SsPackLoadError::Io`、ランタイムがバイト列を受け付けなければ `::Parse`。バイト列は検証しないので、信頼できるパックだけをロードしてください — Bevy はそれを `AssetLoadFailedEvent<SsPack>` として通知します。届かなかった兄弟パックはエラーではなく、それを再生するインスタンスパーツが表示されないだけです。
 
 ### `SsTransform` — どこに置くか
 
@@ -63,7 +63,7 @@ spawn すれば他の 4 つが既定値で付きます。
 | `speed_scale: f32` | `1.0` | 既定 fps の倍率。`0` と負値は停止 |
 | `order: i32` | `0` | 描画順。小さいほど先。同値なら extract 順 |
 | `alpha: f32` | `1.0` | キャラクター全体のフェード。[`SsSceneSettings::group_alpha`](#ssscenesettings) がオフならパーツごとに掛かります |
-| `tint: u32` | `0xFFFFFF` | キャラクター全体の tint（`0xRRGGBB`）。PartsColor の後に乗算します |
+| `tint: u32` | `0xFFFFFF` | キャラクター全体の tint（`0xRRGGBB`）。エディタのパーツカラーの後に乗算します |
 | `visible: bool` | `true` | false は描画をスキップします。タイムラインは進みます |
 | `culled: bool` | `false` | true は描画だけでなく**タイムラインの前進もスキップ**します。画面外のキャラクター用 |
 | `restart: u32` | `0` | **値を進める**（値が変われば何でも可）と先頭から再生し、ループ回数を張り直します |
@@ -101,7 +101,7 @@ spawn すれば他の 4 つが既定値で付きます。
 
 | フィールド | |
 |---|---|
-| `overrides: HashMap<String, Handle<Image>>` | セルマップ（または TextureChange の差し先）名 → バインドする画像 |
+| `overrides: HashMap<String, Handle<Image>>` | セルマップ（またはTextureChange の差し先（エディタのテクスチャ変更属性のキーが切り替える画像））名 → バインドする画像 |
 
 エントリを挿入するとオーバーライド、削除（またはコンポーネントごと削除）すると復元します。まだロード中の画像は、準備できたフレームで適用されるので、リクエストしたばかりのハンドルでも問題ありません。差し替えはキャラクター単位で、**`is_srgb: false` で読んだ** straight-alpha の Bevy 画像を前提とします。sRGB の画像は暗く描かれ、アダプタが 1 度だけ警告します。テクスチャを差し替えるキャラクターだけが spawn すれば十分です。[テクスチャ差し替え](../guide/texture-replacement.md)を参照。
 

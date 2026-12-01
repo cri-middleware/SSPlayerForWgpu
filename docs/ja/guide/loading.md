@@ -44,7 +44,7 @@
 3 種類あり、2 番目が事故のもとです：
 
 1. **パック本体**（指定したパス／URL から）。
-2. **両方のテクスチャテーブルにあるアトラス。** ドローバッチのテクスチャキーは、通常のパーツではセルマップの名前ハッシュですが、アーティストが**テクスチャチェンジ**（`TCHG`）を設定したパーツでは*テクスチャファイル名*のハッシュです。セルマップだけを読むホストは 2 つ目を取りこぼし、しかもそれは静かに壊れます：1×1 の白テクスチャにフォールバックし、白いシルエットで描かれるだけで、エラーも警告もカウンタも動きません。
+2. **両方のテクスチャテーブルにあるアトラス。** ドローバッチのテクスチャキーは、通常のパーツではセルマップの名前ハッシュですが、アーティストがエディタの**テクスチャ変更**属性（TextureChange、`TCHG`）でキーを打ったパーツでは*テクスチャファイル名*のハッシュです。セルマップだけを読むホストは 2 つ目を取りこぼし、しかもそれは静かに壊れます：1×1 の白テクスチャにフォールバックし、白いシルエットで描かれるだけで、エラーも警告もカウンタも動きません。
 3. **インスタンスパーツ用の兄弟パック** — 別キャラクターのアニメーションを内部で再生するもの。
    `<パック自身のディレクトリ>/<名前>.ssab` として解決されます。
 
@@ -64,7 +64,7 @@ JavaScript の Face ではページのコンテキストが最初からデバイ
 
 ## 届かなかったもの：エラーではなく `missing`
 
-**ロードが失敗するのは `.ssab` 本体が読めなかったときだけです。** アトラス 1 枚の欠落でキャラクター全体を失ってはいけないので、それ以外に届かなかったものは、分岐に使えるリストとして返ります。
+**ロードが失敗するのは `.ssab` 本体が読めなかったときだけです。** アトラス 1 枚の欠落でキャラクター全体を失ってはいけないので、それ以外に届かなかったものは、分岐に使えるリストとして返ります。`.ssab` の中身は検証しないので、自分で変換したパックか信頼できるパックだけをロードしてください。
 
 === "Rust"
 
@@ -109,7 +109,7 @@ JavaScript の Face ではページのコンテキストが最初からデバイ
 
     ```rust
     player.load_ssab("Character", &bytes)?;   // 登録し、選択対象のパックにする
-    player.add_ssab("Effect", &other)?;       // 登録のみ（インスタンスパーツが見つけられるように）
+    player.add_ssab("Effect", &other)?;       // 登録のみ。インスタンスパーツが使う名前で
     ```
 
 === "C"
@@ -126,7 +126,7 @@ JavaScript の Face ではページのコンテキストが最初からデバイ
     await player.addSsab(other, null, baseUrl);
     ```
 
-兄弟パックを登録する名前は、インスタンスパーツが参照する名前、つまりエクスポータが `.ssab` に書き込んだ名前です。`loadSsab` と `addSsab` は名前に `null` を渡すとその名前のままになります。兄弟パックは、ツリーが探す `set_animation` の前に登録してください。兄弟パックをロード**前**に登録しておくこともできます。既に持っているパックは走査がスキップします。
+兄弟パックを登録する名前は、インスタンスパーツが参照する名前、つまりエクスポータが `.ssab` に書き込んだ名前で、ファイル名の拡張子を除いた部分と同じです。`Ringo_tyu.ssab` のインスタンスパーツが再生するアニメーションを持つ `Ringo.ssab` なら `Ringo` です。Rust と C は渡した名前をそのまま使い、名前が違うとそのパーツは何も報告されずに空になります。`loadSsab` と `addSsab` は名前に `null` を渡すとバイト列から読み取ります。兄弟パックは、ツリーが探す `set_animation` の前に登録してください。兄弟パックをロード**前**に登録しておくこともできます。既に持っているパックは走査がスキップします。
 
 Rust と C のこれらの呼び出しはパックを登録するだけで、参照モードのパックのアトラスは読まず、`missing_assets()` も空のままです。[テクスチャを自前で供給する](#supplying-textures-yourself)のとおりに渡すか、Rust ではアトラスのある場所を基準にしたローダーを `load_assets` に渡してください。`loadSsab` と `addSsab` は `baseUrl` を基準にアトラスも読みます。
 
@@ -146,14 +146,19 @@ Rust と C のこれらの呼び出しはパックを登録するだけで、参
 === "Rust"
 
     ```rust
-    // `texture.slot` はパック内のスロットの名前。レンダラのキーはこちら。
-    let key = player.texture_key(pack, texture.slot);
+    use ssplayer_wgpu::{AlphaMode, Retention};
 
-    // あなたが所有する view。Player が GPU テクスチャを所有することはありません。
-    renderer.set_texture(&device, key, &view, (width, height), AlphaMode::Straight);
+    // `None` は選択中のパック。兄弟パックごとにその名前で繰り返します。
+    for texture in player.textures(None).unwrap_or_default() {
+        // `texture.slot` はパック内のスロットの名前。レンダラのキーはこちら。
+        let key = player.texture_key(None, texture.slot);
 
-    // ストレートアルファの RGBA8 からアップロードさせることもできます。
-    renderer.upload_texture(&device, &queue, key, &rgba, (width, height), Retention::Retain);
+        // あなたが所有する view。Player が GPU テクスチャを所有することはありません。
+        renderer.set_texture(&device, key, &view, (width, height), AlphaMode::Straight);
+
+        // ストレートアルファの RGBA8 からアップロードさせることもできます。
+        renderer.upload_texture(&device, &queue, key, &rgba, (width, height), Retention::Retain);
+    }
     ```
 
 === "C"
@@ -201,7 +206,7 @@ player.load_with(&mut my_loader, "res://characters/Ringo.ssab").await?;
 2. `read` には `src` が**そのまま**渡ります。走査はパスを組み立てず、`src` の中身を覗きません；
 3. *その後で* `set_base(src)` が 1 回だけ呼ばれ、以降のパスはすべてそこからの**裸の名前**です。
 
-解決するのはあなたの仕事です。手元にあるのがファイルパスなのか URL なのかアーカイブのキーなのかを知っているのはあなただけだからです。
+解決するのはあなたの仕事です。手元にあるのがファイルパスなのか URL なのかアーカイブのキーなのかを知っているのはあなただけだからです。各メソッドが何をするかは [`AssetLoader` の rustdoc](https://cri-middleware.github.io/SSPlayerForWgpu/api/ssplayer_wgpu/trait.AssetLoader.html) にあり、Bevy アダプタの [`asset.rs`](https://github.com/cri-middleware/SSPlayerForWgpu/blob/main/libs/ssplayer-bevy/src/asset.rs) が実装の全体例です。`load_with` は `async` なので、ホストがすでに回している executor で動かすか、素のプログラムなら `pollster::block_on` で待ってください。
 
 > [!NOTE] 代わりに `std::fs` を使わないでください
 > wasm32 でもコンパイルは通り、実行時に失敗します。アーカイブ内のファイルも開けません。この継ぎ目はまさにその 2 つのために存在します。

@@ -2019,8 +2019,9 @@ impl SSPlayer {
 
     /// How a long tick is spent. On (the default) advances by the elapsed time
     /// and drops the frames in between, keeping playback on the wall clock; off
-    /// advances exactly one frame per update, so nothing is skipped but a
-    /// stalled host plays in slow motion.
+    /// advances at most one frame per update, once a frame's worth of time has
+    /// built up, and carries the rest over — nothing is skipped, and a stalled
+    /// host plays in slow motion.
     ///
     /// Survives [`SSPlayer::set_animation`] and a pack change, and may be set
     /// before the first animation.
@@ -2874,7 +2875,7 @@ impl SSPlayer {
     /// would mean baking every frame of the animation at load.
     ///
     /// It is the *current* animation's canvas, and one pack's animations may
-    /// differ (Ringo's `dead` is 1300 wide, its others 800), so a host that wants
+    /// differ (Ringo's `dead` is 1300 wide, most of its others 800), so a host that wants
     /// one scale across a switch reads this once, after its first
     /// [`SSPlayer::set_animation`], and passes it as
     /// [`Placement::frame`](crate::fit::Placement::frame) from then on.

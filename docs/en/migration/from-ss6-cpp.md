@@ -231,7 +231,7 @@ are *overrides* with an explicit lifetime.
 | *(none)* | `clear_all_part_overrides()` | `ss_player_clear_all_part_overrides` |
 | *(none)* | `part_transform(part)` | `ss_player_part_transform` |
 
-Cell maps and cells are named by **string** here, not by index — and every override carries a
+Cellmaps and cells are named by **string** here, not by index — and every override carries a
 [priority](../guide/part-overrides.md#blend-op-and-priority) that says how long it lives.
 
 ## 7. A whole program, before and after
@@ -267,6 +267,9 @@ Cell maps and cells are named by **string** here, not by index — and every ove
     ```
 
 === "C"
+
+    C99, as below. In C++ before C++20, zero the struct (`ss_scene_desc_t desc{};`) and set its
+    fields one by one instead.
 
     ```c
     #include <ssplayer_wgpu.h>
@@ -322,7 +325,7 @@ Cell maps and cells are named by **string** here, not by index — and every ove
 | | |
 |---|---|
 | **Multiple tracks per entity** | Replaced by the [track stack](../guide/motion-blending.md), which blends rather than merely plays in parallel: `ss_player_set_track_animation`, `ss_player_crossfade` and the rest on the C face |
-| **Sequencer (`.ssqb`)** | No equivalent. Detect `just_finished()` and `set_animation` the next one |
+| **Sequencer (`.ssqb`)** | No equivalent: the converter still writes a `.ssqb` from the project's sequences (`.ssqe`), and this player does not read it. Detect `just_finished()` and `set_animation` the next one |
 | **Per-part flip (`FlipSetParts`)** | Not available. Flipping follows the authored keyframes |
 | **Effect seed (`SeedOffsetSet`)** | Not available. Seeds are decided per playback slot |
 | **Label-named sections** | Not available. Use frame numbers with `set_animation_section` |

@@ -1633,7 +1633,8 @@ impl SsPlayerWeb {
     }
 
     /// On (the default) keeps playback on the wall clock by dropping frames;
-    /// off advances exactly one frame per `frame()` call.
+    /// off advances at most one frame per `frame()` call, once a frame's worth of
+    /// time has built up.
     #[wasm_bindgen(js_name = setFrameSkipEnabled)]
     pub fn set_frame_skip_enabled(&self, skip: bool) -> Result<(), JsValue> {
         with_player!(self, |p| p.set_frame_skip_enabled(skip))

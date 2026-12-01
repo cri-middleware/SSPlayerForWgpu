@@ -55,7 +55,7 @@ SSScene -> update(&mut renderer, &device, &queue, dt, &mut [a, b])
 
 **以前**：`.ssfb2` を読んで `Project.BootUp()`、そして `Project.CountGetTexture()` の回数だけ画像を自分で読み込み、`Project.TextureSet()` で登録。
 
-**現在**：1 呼び出しで、パック本体・アトラス（外部／埋め込み、テクスチャチェンジ対象を含む）・インスタンスパーツが再生する兄弟 `.ssab` まで解決されます。
+**現在**：1 呼び出しで、パック本体・アトラス（外部／埋め込み、テクスチャ変更の差し先を含む）・インスタンスパーツが再生する兄弟 `.ssab` まで解決されます。
 
 === "Rust"
 
@@ -244,6 +244,8 @@ SSScene -> update(&mut renderer, &device, &queue, dt, &mut [a, b])
 
 === "C"
 
+    下の例は C99 です。C++20 より前の C++ では、構造体をゼロ初期化して（`ss_scene_desc_t desc{};`）フィールドを 1 つずつ設定してください。
+
     ```c
     #include <ssplayer_wgpu.h>
 
@@ -298,7 +300,7 @@ SSScene -> update(&mut renderer, &device, &queue, dt, &mut [a, b])
 | | |
 |---|---|
 | **エンティティごとの複数トラック** | [トラックスタック](../guide/motion-blending.md)に置き換わりました。単に並列再生するのではなくブレンドします。C の Face では `ss_player_set_track_animation`・`ss_player_crossfade` などで操作します |
-| **シーケンサー（`.ssqb`）** | 相当機能はありません。`just_finished()` を検知して次を `set_animation` してください |
+| **シーケンサー（`.ssqb`）** | 相当機能はありません。コンバータはプロジェクトのシーケンス（`.ssqe`）から `.ssqb` を書き出しますが、この Player は読みません。`just_finished()` を検知して次を `set_animation` してください |
 | **パーツ単位の反転（`FlipSetParts`）** | ありません。反転はオーサリングされたキーフレームに従います |
 | **エフェクトのシード（`SeedOffsetSet`）** | ありません。シードは再生スロットごとに決まります |
 | **ラベルによる区間指定** | ありません。`set_animation_section` にフレーム番号を渡してください |

@@ -1,16 +1,17 @@
 # イベントとユーザーデータ
 
-アーティストはタイムライン上にマーカーを置けます。再生ヘッドがそれを跨いだとき、Player があなたに渡します。
-3 種類あります：
+アーティストはタイムライン上にマーカーを置けます。再生ヘッドがそれを跨いだとき、Player があなたに渡します。エディタの属性に対応する 3 種類があります（[用語集](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側)）：
 
 | 種類 | 持つもの | 典型的な用途 |
 |---|---|---|
 | **ユーザーデータ** | 最大 4 つの任意項目 — 整数・矩形・座標・文字列 | 12 フレーム目の当たり判定、湧き出し位置、状態名 |
 | **シグナル** | 名前付きコマンドと型付きパラメータ | 「ドアを開けろ」と、その引数 |
-| **オーディオ** | サウンド名・ハッシュ・再生回数 | 足音、ボイス |
+| **オーディオ** — エディタの**サウンド** | サウンド名・ハッシュ・再生回数 | 足音、ボイス |
 
 > [!WARNING] Player は音を鳴らしません
 > オーディオイベントは *何を* *何回* 鳴らすかを伝えるだけです。キューは自前のオーディオスタックへ渡してください。
+
+Ringo にはどれもありません。このリポジトリの checkout では、`./scripts/deploy-examples.sh` がこれらを持つパックを `assets/overall/` に変換します：`UserData.ssab`、`Signal.ssab`、`Sound.ssab`。
 
 ## 取得する
 
@@ -19,6 +20,8 @@
 === "Rust"
 
     ```rust
+    use ssplayer_wgpu::SsEvent;
+
     scene.update(&mut renderer, &device, &queue, dt, &mut [&mut player]);
 
     for event in player.events() {
@@ -46,6 +49,7 @@
             if (e.has_text)    { /* e.text — 保持するならコピーする */ }
             break;
         case SS_EVENT_SIGNAL:
+            /* e.text はコマンド ID */
             for (uint32_t p = 0; p < e.param_count; p++) {
                 ss_signal_param_data_t param;
                 ss_player_event_signal_param_at(player, i, p, &param);

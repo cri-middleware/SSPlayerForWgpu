@@ -126,8 +126,9 @@ Both draw the same packs from one atlas upload.
 
 The runtime's structure-of-arrays data is copied into the scene's arena and expanded by the vertex
 stage from `@builtin(vertex_index)`. The CPU writes one primitive per part. A mesh part also copies
-its vertices and writes one word per triangle index, but no part has any per-vertex math done on the
-CPU.
+its vertices and writes one word per triangle index; the player does no per-vertex math, and the
+only per-vertex work on the CPU is the runtime's skinning and deform of mesh parts, done before the
+copy.
 
 What that means for you: the cost of a character scales with its part count, plus the size of its
 meshes, not with the geometry its quads expand into, and there is no vertex buffer for you to supply,

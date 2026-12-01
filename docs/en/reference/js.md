@@ -4,8 +4,10 @@ title: JavaScript API reference
 
 # JavaScript API reference
 
-The package ships full type definitions (`dist/index.d.ts`), so an editor will complete everything
-below. This page is the map.
+The package ships type definitions (`dist/index.d.ts`), so an editor completes the classes and
+methods below. The plain objects some of them return — `stats()`, `fitInto()`, `canvasRect()`,
+`events()` and the like — are typed loosely (`object`, `any`); this page lists their fields. This
+page is the map.
 
 ```js
 import { sharedContext, restoreSharedDevice, setWasmUrl } from '@spritestudio/ssplayer-wgpu';
@@ -24,7 +26,7 @@ The element lives behind its own entry point, so a bundle that only wants the AP
 | | |
 |---|---|
 | `sharedContext(): Promise<SsContextWeb>` | The page's one context — device, pipelines, atlas cache. Call it as often as you like; you get the same one |
-| `restoreSharedDevice(ctx): Promise<void>` | Rebuild everything on a new device after a loss |
+| `restoreSharedDevice(ctx): Promise<void>` | Rebuild everything on a new device after a loss. Prefer it to `ctx.restoreDevice()`: it gathers every caller on the page into one restore, where each direct call would request a device of its own |
 | `setWasmUrl(url)` | Point at the wasm binary explicitly, before the first `sharedContext()` |
 | `defineSsPlayerWebGPUElement(tag?)` | Register `<ss-player-webgpu>`, or the element under `tag` to avoid a name clash. Opt-in, not a side effect of the import |
 
@@ -124,12 +126,12 @@ the calls.
 | `isPartHiddenByIndex(i)` / `isPartSkinnedMeshByIndex(i)` | The same by part index — an event's `partIndex`, a slot of `partNames()` — `undefined` out of range |
 | `events()` | Plain objects tagged by `kind`: `'userData'` / `'signal'` / `'audio'`. Each carries `frameNo`, `partName` and `source`, the handle of the source that fired it |
 
-**Texture replacement** — swap the whole texture a cell map binds (a costume or palette change).
+**Texture replacement** — swap the whole texture a cellmap binds (a costume or palette change).
 `pack` null selects the main pack. See [Texture replacement](../guide/texture-replacement.md).
 
 | | |
 |---|---|
-| `replaceableCellmapNames(pack?)` | The replaceable names: cell maps and TextureChange targets both |
+| `replaceableCellmapNames(pack?)` | The replaceable names: cellmaps and TextureChange targets (images a key of the editor's Texture attribute switches to) both |
 | `setCellmapTexture(pack, name, imageBitmap)` | Replace from a **premultiplied** `ImageBitmap` |
 | `setCellmapTextureFromBytes(pack, name, bytes): Promise` | …or from encoded bytes, decoded by the browser |
 | `restoreCellmapTexture(pack, name)` | Put the original atlas back |

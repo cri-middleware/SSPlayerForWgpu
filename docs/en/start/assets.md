@@ -1,11 +1,12 @@
 # Preparing assets
 
 Every face plays the same file: a **`.ssab`**, converted ahead of time from the `.sspj` project your
-artist works in. **This player converts nothing at runtime and bundles no converter.** The `.sspj` has to be
+artist works in. One `.ssab` holds the animations of one `.ssae` in the project — an animation
+*pack*, as these pages call it. **This player converts nothing at runtime and bundles no converter.** The `.sspj` has to be
 authored in SpriteStudio **7.6 or later**.
 
 > [!NOTE]
-> SpriteStudio's own terms, such as part, cell map, animation pack and label, are explained in the
+> SpriteStudio's own terms, such as part, cellmap, animation pack and label, are explained in the
 > [glossary](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) of the SpriteStudio Docs portal.
 
 ## Converting your own
@@ -50,6 +51,13 @@ every face — you do not choose differently in code.
 Under reference mode the image paths are written **relative to the `.ssab`'s own directory** — so
 keep the exported files together, and the loader finds them.
 
+`ssconverter-cli` writes reference mode unless you pass `-e`; SSConverterGUI's **Embedded Assets**
+box is the same choice:
+
+```bash
+ssconverter-cli -e overall.sspj -o assets/overall_emb
+```
+
 > [!NOTE] Embedded costs nothing extra in the browser
 > The web face carries no image decoder: the browser already ships one, so embedded atlases go out
 > as encoded bytes and come back through `createImageBitmap`. On native, the
@@ -72,8 +80,8 @@ asset server — plugs in its own loader instead. See [Loading and assets](../gu
 Not just the pack. A single call resolves, transitively:
 
 * the pack itself;
-* its atlases from **both** texture tables — the cell maps, *and* the texture files named by parts
-  the artist gave a TextureChange (`TCHG`). Missing the second table is a bug that fails quietly:
+* its atlases from **both** texture tables — the cellmaps, *and* the texture files named by parts
+  the artist keyed with the editor's **Texture** attribute (TextureChange, `TCHG`). Missing the second table is a bug that fails quietly:
   the part falls back to a 1×1 white texture and draws as a white silhouette with no error;
 * the sibling `.ssab` files its **instance parts** play from — a character that plays another
   character's animation inside itself.

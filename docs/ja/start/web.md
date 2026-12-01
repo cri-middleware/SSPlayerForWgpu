@@ -39,6 +39,8 @@ defineSsPlayerWebGPUElement(); // <ss-player-webgpu> を登録
 <ss-player-webgpu src="/assets/Basic.ssab" autoplay style="width:360px;height:360px"></ss-player-webgpu>
 ```
 
+`src` にはサーバーが配信する `.ssab` を指定します（作り方は[アセットの準備](./assets.md)）。要素がそれを取得するので、ページは http(s) で配信してください。バンドラを使わないときは、[`examples/cdn`](https://github.com/cri-middleware/SSPlayerForWgpu/tree/main/examples/cdn) のように CDN からパッケージを読み込みます。
+
 | 属性 | 意味 |
 |---|---|
 | `src` | `.ssab` の URL。reference / embedded どちらでも可 |
