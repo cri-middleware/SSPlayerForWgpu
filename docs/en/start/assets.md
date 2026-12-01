@@ -4,6 +4,10 @@ Every face plays the same file: a **`.ssab`**, converted ahead of time from the 
 artist works in. **This player converts nothing at runtime and bundles no converter.** The `.sspj` has to be
 authored in SpriteStudio **7.6 or later**.
 
+> [!NOTE]
+> SpriteStudio's own terms, such as part, cell map, animation pack and label, are explained in the
+> [glossary](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) of the SpriteStudio Docs portal.
+
 ## Converting your own
 
 | Tool | Use it for |

@@ -97,7 +97,7 @@ flowchart LR
 
 ## 🔗 関連
 
-- [SpriteStudio Docs](https://cri-middleware.github.io/SpriteStudio-Docs/ja/) — SDK と全公式 Player のポータル。
+- [SpriteStudio Docs](https://cri-middleware.github.io/SpriteStudio-Docs/ja/) — SDK と全公式 Player のポータル。SpriteStudio の用語は [用語集](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側) に、このドキュメントを AI アシスタントに渡す方法は [アシスタントに渡すドキュメント](https://cri-middleware.github.io/SpriteStudio-Docs/ja/ai/docs/) にあります。
 - [SpriteStudio-SDK](https://github.com/cri-middleware/SpriteStudio-SDK) — この Player が直接リンクする共通コア（`ssruntime` / `ssab`）。
 - [SpriteStudio Player for Web](https://github.com/cri-middleware/SSPlayerForWeb) — WebGL Player。WebGPU が無い環境での答えです。
 - [SSConverterGUI](https://github.com/cri-middleware/SSConverterGUI) — デスクトップ版コンバータ。
