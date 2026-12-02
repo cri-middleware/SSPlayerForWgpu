@@ -674,8 +674,8 @@ Used by:
 ### <a id="Apache-2.0"></a>Apache License 2.0
 
 Used by:
-- **zerocopy-derive 0.8.63** (https://github.com/google/zerocopy)
-- **zerocopy 0.8.63** (https://github.com/google/zerocopy)
+- **zerocopy-derive 0.8.66** (https://github.com/google/zerocopy)
+- **zerocopy 0.8.66** (https://github.com/google/zerocopy)
 
 ```text
                                  Apache License
@@ -1100,7 +1100,7 @@ Used by:
 
 Used by:
 - **codespan-reporting 0.13.1** (https://github.com/brendanzab/codespan)
-- **zune-core 0.5.3** (https://github.com/etemesi254/zune-image)
+- **zune-core 0.5.4** (https://github.com/etemesi254/zune-image)
 - **zune-jpeg 0.5.15** (https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg)
 
 ```text
@@ -1312,7 +1312,7 @@ Used by:
 ### <a id="Apache-2.0"></a>Apache License 2.0
 
 Used by:
-- **crc32fast 1.5.5** (https://github.com/srijs/rust-crc32fast)
+- **crc32fast 1.5.6** (https://github.com/srijs/rust-crc32fast)
 - **quick-error 2.0.1** (http://github.com/tailhook/quick-error)
 
 ```text
@@ -1950,14 +1950,14 @@ limitations under the License.
 ### <a id="Apache-2.0"></a>Apache License 2.0
 
 Used by:
-- **arrayvec 0.7.8** (https://github.com/bluss/arrayvec)
+- **arrayvec 0.7.9** (https://github.com/bluss/arrayvec)
 - **bitflags 2.13.2** (https://github.com/bitflags/bitflags)
 - **bumpalo 3.20.4** (https://github.com/fitzgen/bumpalo)
 - **cfg-if 1.0.5** (https://github.com/rust-lang/cfg-if)
 - **equivalent 1.0.3** (https://github.com/indexmap-rs/equivalent)
 - **flate2 1.1.11** (https://github.com/rust-lang/flate2-rs)
 - **hashbrown 0.16.1** (https://github.com/rust-lang/hashbrown)
-- **hashbrown 0.17.1** (https://github.com/rust-lang/hashbrown)
+- **hashbrown 0.17.2** (https://github.com/rust-lang/hashbrown)
 - **indexmap 2.14.2** (https://github.com/indexmap-rs/indexmap)
 - **js-sys 0.3.107** (https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys)
 - **khronos-egl 6.0.0** (https://github.com/timothee-haudebourg/khronos-egl)
@@ -1968,7 +1968,7 @@ Used by:
 - **parking_lot 0.12.5** (https://github.com/Amanieu/parking_lot)
 - **parking_lot_core 0.9.12** (https://github.com/Amanieu/parking_lot)
 - **png 0.18.1** (https://github.com/image-rs/image-png)
-- **pollster 1.0.2** (https://github.com/zesterer/pollster)
+- **pollster 1.0.3** (https://github.com/zesterer/pollster)
 - **renderdoc-sys 1.1.0** (https://github.com/ebkalderon/renderdoc-rs)
 - **rustc-hash 1.1.0** (https://github.com/rust-lang-nursery/rustc-hash)
 - **scopeguard 1.2.0** (https://github.com/bluss/scopeguard)
@@ -3396,15 +3396,15 @@ limitations under the License.
 ### <a id="Apache-2.0"></a>Apache License 2.0
 
 Used by:
-- **allocator-api2 0.2.21** (https://github.com/zakarumych/allocator-api2)
+- **allocator-api2 0.2.22** (https://github.com/zakarumych/allocator-api2)
 - **document-features 0.2.12** (https://github.com/slint-ui/document-features)
 - **fdeflate 0.3.7** (https://github.com/image-rs/fdeflate)
 - **flatbuffers 25.12.19** (https://github.com/google/flatbuffers)
 - **half 2.7.1** (https://github.com/VoidStarKat/half-rs)
-- **image-webp 0.2.4** (https://github.com/image-rs/image-webp)
+- **image-webp 0.2.5** (https://github.com/image-rs/image-webp)
 - **image 0.25.10** (https://github.com/image-rs/image)
 - **libc 0.2.191** (https://github.com/rust-lang/libc)
-- **litrs 1.0.1** (https://github.com/LukasKalbertodt/litrs)
+- **litrs 1.1.0** (https://github.com/LukasKalbertodt/litrs)
 - **miniz_oxide 0.8.9** (https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide)
 - **miniz_oxide 0.9.1** (https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide)
 - **naga-types 30.0.2** (https://github.com/gfx-rs/wgpu)
@@ -3413,7 +3413,7 @@ Used by:
 - **objc2-core-graphics 0.3.2** (https://github.com/madsmtm/objc2)
 - **objc2-metal 0.3.2** (https://github.com/madsmtm/objc2)
 - **objc2-quartz-core 0.3.2** (https://github.com/madsmtm/objc2)
-- **pin-project-lite 0.2.17** (https://github.com/taiki-e/pin-project-lite)
+- **pin-project-lite 0.2.18** (https://github.com/taiki-e/pin-project-lite)
 - **proc-macro2 1.0.107** (https://github.com/dtolnay/proc-macro2)
 - **profiling 1.0.18** (https://github.com/aclysma/profiling)
 - **quote 1.0.47** (https://github.com/dtolnay/quote)
