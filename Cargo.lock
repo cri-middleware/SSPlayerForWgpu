@@ -4863,7 +4863,7 @@ dependencies = [
 
 [[package]]
 name = "ssplayer-bevy"
-version = "7.0.0-beta.1"
+version = "7.0.0-beta.2"
 dependencies = [
  "bevy",
  "image",
