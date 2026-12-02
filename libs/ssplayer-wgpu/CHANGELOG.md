@@ -6,6 +6,15 @@ All notable changes to `ssplayer-wgpu` are documented here. The format is based 
 
 ## [Unreleased]
 
+### Changed
+- **The crate and the npm package point to the documentation site** as their homepage. Their READMEs
+  install from crates.io and npm, say what SpriteStudio is, and link the docs and the live demo on
+  the first screen.
+
+### Fixed
+- **The API docs say what turning frame skip off does**, in Rust, C and JavaScript: off never skips a
+  frame, and falls behind the clock instead when updates cannot keep up.
+
 ## [7.0.0-beta.1] - 2026-11-18
 
 ### Added
