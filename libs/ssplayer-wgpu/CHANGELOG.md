@@ -6,6 +6,8 @@ All notable changes to `ssplayer-wgpu` are documented here. The format is based 
 
 ## [Unreleased]
 
+## [7.0.0-beta.2] - 2026-12-02
+
 ### Changed
 - **The crate and the npm package point to the documentation site** as their homepage. Their READMEs
   install from crates.io and npm, say what SpriteStudio is, and link the docs and the live demo on

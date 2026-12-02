@@ -12,7 +12,7 @@ Both import the package as native ES modules:
 
 ```html
 <script type="module">
-  import { defineSsPlayerWebGPUElement } from 'https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-wgpu@7.0.0-beta.1/dist/element.js';
+  import { defineSsPlayerWebGPUElement } from 'https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-wgpu@7.0.0-beta.2/dist/element.js';
 
   defineSsPlayerWebGPUElement();
 </script>

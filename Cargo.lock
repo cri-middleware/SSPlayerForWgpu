@@ -4899,7 +4899,7 @@ dependencies = [
 
 [[package]]
 name = "ssplayer-wgpu"
-version = "7.0.0-beta.1"
+version = "7.0.0-beta.2"
 dependencies = [
  "bytemuck",
  "console_error_panic_hook",
@@ -4917,7 +4917,7 @@ dependencies = [
 
 [[package]]
 name = "ssplayer-wgpu-ffi"
-version = "7.0.0-beta.1"
+version = "7.0.0-beta.2"
 dependencies = [
  "cbindgen",
  "ssplayer-wgpu",

@@ -27,7 +27,7 @@ exclude = ["SpriteStudio-SDK"]
 # means the surface is frozen and only quality moves. `examples/*` publish nowhere
 # and stay at `0.1.0` on purpose.
 [workspace.package]
-version = "7.0.0-beta.1"
+version = "7.0.0-beta.2"
 edition = "2024"
 rust-version = "1.100"
 authors = ["CRI Middleware Co., Ltd."]
@@ -50,7 +50,7 @@ description = "SpriteStudio Player for wgpu: renders SpriteStudio animations (.s
 # differ.
 ssruntime = { version = "7.0.0-beta.1", path = "SpriteStudio-SDK/libs/ssruntime" }
 ssab = { version = "7.0.0-beta.1", path = "SpriteStudio-SDK/libs/ssab", default-features = false }
-ssplayer-wgpu = { version = "7.0.0-beta.1", path = "libs/ssplayer-wgpu" }
+ssplayer-wgpu = { version = "7.0.0-beta.2", path = "libs/ssplayer-wgpu" }
 
 # The engine an adapter crate targets, pinned here beside `wgpu` because the two
 # constraints are one: `bevy_render` 0.20 requires wgpu ^30, so a Bevy bump
