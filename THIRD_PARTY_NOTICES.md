@@ -3399,7 +3399,7 @@ Used by:
 - **allocator-api2 0.2.22** (https://github.com/zakarumych/allocator-api2)
 - **document-features 0.2.12** (https://github.com/slint-ui/document-features)
 - **fdeflate 0.3.7** (https://github.com/image-rs/fdeflate)
-- **flatbuffers 25.12.19** (https://github.com/google/flatbuffers)
+- **flatbuffers 26.12.11** (https://github.com/google/flatbuffers)
 - **half 2.7.1** (https://github.com/VoidStarKat/half-rs)
 - **image-webp 0.2.5** (https://github.com/image-rs/image-webp)
 - **image 0.25.10** (https://github.com/image-rs/image)
