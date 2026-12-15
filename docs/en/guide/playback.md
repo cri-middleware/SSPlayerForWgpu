@@ -12,6 +12,11 @@ not ask it to, this page is why.
 | **resume** | Lifts a pause, carrying on from the same frame. Idempotent, and a **no-op on a stopped animation** |
 | **stop** | Ends playback. The playhead stays where it stands, so you keep drawing the frame it stopped on |
 
+Independently played effects and instance children move only while the character plays. A pause, a
+stop or the end of the last loop holds them where they are; `resume` carries them on, and `play`
+starts them over. With [motion blending](./motion-blending.md) that is track 0's end, even while
+another track plays on.
+
 > [!DANGER] `play()` is not how you lift a `pause()`
 > It rewinds. Using it to un-pause silently sends the playhead back to the start of the section
 > and resets the loop counter — a bug that looks like a stutter and reads like a runtime fault.
