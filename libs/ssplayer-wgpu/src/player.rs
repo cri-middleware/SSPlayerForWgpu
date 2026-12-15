@@ -3033,6 +3033,14 @@ impl SSPlayer {
             self.report_no_tick();
             return;
         };
+        // The slots are handed elapsed time only while this animation plays: a
+        // slot moves an independent child by whatever it is handed, so holding the
+        // child with its parent is done here. Read before the update, so the tick
+        // the animation ends on still reaches the children. Only the top animation
+        // is asked, and `is_playing` is track 0's: an overlay that runs on after
+        // it does not keep the children moving.
+        let playing = root.context.is_playing() && !root.context.is_pausing();
+        let slot_delta_secs = if playing { delta_secs } else { 0.0 };
         // The runtime works in milliseconds for the primary context.
         root.context.update(delta_secs * 1000.0);
         self.started_edge = std::mem::take(&mut self.start_pending);
@@ -3059,7 +3067,7 @@ impl SSPlayer {
 
         // Advance every slot first, then draw. The two are separate walks for a
         // reason — see `step_slots`.
-        step_slots(root, frame_no, delta_secs, looped);
+        step_slots(root, frame_no, slot_delta_secs, looped);
 
         if !self.visible {
             // Hidden, not culled: the clocks move, but nothing is drawn, so no
@@ -3089,21 +3097,20 @@ impl SSPlayer {
     /// Read **before** the update, as the runtime's stack state has to be: the
     /// tick a fade ends on still moves the pose, and has to be built.
     ///
-    /// Nothing moves a player whose clock is stopped, or whose track 0 has
-    /// finished with no fade or other source left playing. A held clock moves
-    /// only what plays on its own, an independent effect or instance. These are
-    /// the runtime's reads every time; the player keeps no copy of its tracks,
-    /// which would go stale the moment the runtime releases a source itself.
+    /// Nothing moves a player whose clock is stopped or held, or whose track 0
+    /// has finished with no fade or other source left playing. Its independent
+    /// effects and instances are no exception, since they move only while it
+    /// plays. These are the runtime's reads every time; the player keeps no copy
+    /// of its tracks, which would go stale the moment the runtime releases a
+    /// source itself.
     pub(crate) fn settled(&self) -> bool {
         if self.rebuild {
             return false;
         }
         let Some(root) = self.root.as_ref().filter(|_| !self.culled) else { return true };
         let context = &root.context;
-        if !context.is_playing() && !(context.is_clock_playing() && context.is_stack_in_motion()) {
-            return true;
-        }
-        context.is_clock_pausing() && !plays_on_its_own(root)
+        let running = context.is_clock_playing() && !context.is_clock_pausing();
+        !(running && (context.is_playing() || context.is_stack_in_motion()))
     }
 
     /// Report an update the scene did not run because every player was settled.
@@ -3311,13 +3318,6 @@ fn reset_slots(node: &mut PlaybackNode) {
         child.slot.reset();
         reset_slots(&mut child.node);
     }
-}
-
-/// Whether anything under `node` plays on its own clock — an effect or an
-/// instance child its slot runs independently — and so moves while the node's
-/// own clock is held.
-fn plays_on_its_own(node: &PlaybackNode) -> bool {
-    node.effects.values().any(|effect| effect.slot.is_independent()) || node.instances.values().any(|child| child.slot.is_independent() || plays_on_its_own(&child.node))
 }
 
 /// Step every effect slot of `node` on the clock [`step_slots`] left it — once a

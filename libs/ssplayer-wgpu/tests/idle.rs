@@ -98,6 +98,25 @@ fn a_playing_player_is_built_every_tick_and_a_paused_one_is_not() {
     assert_eq!(clock.builds(5, &mut [&mut player]), 5);
 }
 
+/// An independent child moves only while its parent plays, so it does not keep
+/// a held player rebuilding.
+#[test]
+fn a_paused_player_with_independent_children_settles() {
+    let Some(mut clock) = Clock::new() else { return };
+    let mut player = SSPlayer::new();
+    player.load(format!("{}/overall/Instance.ssab", asset_root())).expect("the fixture did not load; run scripts/deploy-examples.sh");
+    player.set_animation("anime_1").unwrap();
+    player.play();
+    assert_eq!(clock.builds(10, &mut [&mut player]), 10);
+    assert!(player.instance_node_count() > 0, "fixture sanity: the children were mounted");
+
+    player.pause();
+    assert_eq!(clock.builds(10, &mut [&mut player]), 0, "a held player was rebuilt for its independent children");
+
+    player.resume();
+    assert_eq!(clock.builds(5, &mut [&mut player]), 5);
+}
+
 #[test]
 fn a_track_call_rebuilds_a_settled_player_once() {
     let Some(mut clock) = Clock::new() else { return };

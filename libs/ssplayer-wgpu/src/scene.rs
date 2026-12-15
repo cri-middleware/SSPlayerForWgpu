@@ -915,8 +915,8 @@ impl SSScene {
     /// collected out of it cannot outlive the borrow it holds, so `update` would
     /// cost a fresh one every frame. Ties in `order` keep the order of `players`.
     ///
-    /// When every player is settled — stopped, finished or held with nothing of
-    /// its own still moving, and unchanged since the last frame — the frame that
+    /// When every player is settled — stopped, held, or finished with no other
+    /// track still moving it, and unchanged since the last frame — the frame that
     /// frame built is kept: nothing is evaluated, rebuilt or uploaded, and
     /// [`SSScene::draw`] draws it again. One player that moves rebuilds the
     /// whole frame, the settled ones with it, since they share its buffer.

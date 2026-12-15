@@ -21,9 +21,9 @@ Three things hold whatever you draw:
 
 When no character in a scene has anything to move, `update` keeps the frame it built last: nothing
 is evaluated, rebuilt or uploaded, and `draw` draws the same frame again. A character has nothing to
-move when it is stopped, has finished, or is paused with no independently played effect or instance
-in it, and when no track fade or other track is still moving its pose (see
-[Motion blending](./motion-blending.md)).
+move when it is stopped or paused, or has finished with no track fade or other track still moving
+its pose (see [Motion blending](./motion-blending.md)). Its independently played effects and
+instances do not change that: they move only while it plays.
 
 One character that moves rebuilds the whole frame, because every character in a scene shares one
 buffer. A call that changes what a character draws — a track or part override, a seek, a new

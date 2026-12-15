@@ -313,3 +313,180 @@ fn the_loop_pulse_comes_once_a_cycle_whichever_way_the_playhead_runs() {
         }
     }
 }
+
+/// One renderer and scene, ticked at 60 Hz. `None` without an adapter.
+struct Stage {
+    device: wgpu::Device,
+    queue: wgpu::Queue,
+    renderer: SSRenderer,
+    scene: SSScene,
+}
+
+impl Stage {
+    fn new() -> Option<Self> {
+        let Some((device, queue)) = gpu() else {
+            eprintln!("no GPU adapter available, skipping");
+            return None;
+        };
+        let mut renderer = SSRenderer::new(&device);
+        load_textures(&mut renderer, &device, &queue);
+        let mut scene = SSScene::new(&device, &SceneConfig { color_format: wgpu::TextureFormat::Rgba8Unorm, stencil_format: None, mask: MaskBackend::None });
+        scene.set_viewport(&queue, W as f32, H as f32, false);
+        Some(Self { device, queue, renderer, scene })
+    }
+
+    fn tick(&mut self, players: &mut [&mut SSPlayer]) {
+        self.scene.update(&mut self.renderer, &self.device, &self.queue, 1.0 / 60.0, players);
+    }
+
+    /// The frames `part_idx`'s child of the first player stands on over `ticks` ticks.
+    fn child_frames(&mut self, players: &mut [&mut SSPlayer], part_idx: usize, ticks: usize) -> Vec<f32> {
+        (0..ticks)
+            .map(|_| {
+                self.tick(players);
+                child_frame(players[0], part_idx)
+            })
+            .collect()
+    }
+
+    fn pixels(&self) -> Vec<u8> {
+        render(&self.device, &self.queue, &self.renderer, &self.scene)
+    }
+}
+
+/// A player that moves on every tick and draws nothing. A scene whose players
+/// are all settled skips its update, which would hold a child still whatever the
+/// player does with it; beside this one every update runs.
+fn mover() -> SSPlayer {
+    let mut player = instance_player();
+    player.set_loop_count(0);
+    player.set_visible(false);
+    player
+}
+
+fn moves(frames: &[f32]) -> bool {
+    frames.windows(2).all(|w| w[0] != w[1])
+}
+
+fn stands(frames: &[f32], at: f32) -> bool {
+    frames.iter().all(|&frame| frame == at)
+}
+
+/// An independent child is held with its parent and carries on from the same
+/// place, whether or not something else in the scene keeps the updates running.
+#[test]
+fn an_independent_child_holds_while_its_parent_is_paused() {
+    let Some(mut stage) = Stage::new() else { return };
+    let (mut player, mut mover) = (instance_player(), mover());
+    let part_idx = part_index("INDEP_LOOP_INFINIT");
+    let mut cast = [&mut player, &mut mover];
+    assert!(moves(&stage.child_frames(&mut cast, part_idx, 5)), "fixture sanity: the child moves while its parent plays");
+
+    cast[0].pause();
+    let held = child_frame(cast[0], part_idx);
+    let frames = stage.child_frames(&mut cast, part_idx, 10);
+    assert!(stands(&frames, held), "the child ran on from {held} under a paused parent: {frames:?}");
+
+    cast[0].resume();
+    let frames = stage.child_frames(&mut cast, part_idx, 3);
+    assert!(moves(&frames), "the child did not carry on with its parent: {frames:?}");
+    assert!((frames[0] - held - 0.5).abs() < 1e-3, "the child resumed at {} rather than one tick on from {held}", frames[0]);
+}
+
+/// Stopping holds the child where it stands, and only `play` starts it again —
+/// from its head, with the parent.
+#[test]
+fn an_independent_child_holds_once_its_parent_is_stopped() {
+    let Some(mut stage) = Stage::new() else { return };
+    let (mut player, mut mover) = (instance_player(), mover());
+    let part_idx = part_index("INDEP_LOOP_INFINIT");
+    let mut cast = [&mut player, &mut mover];
+    let first_run = stage.child_frames(&mut cast, part_idx, 5);
+
+    cast[0].stop();
+    let held = child_frame(cast[0], part_idx);
+    let frames = stage.child_frames(&mut cast, part_idx, 10);
+    assert!(stands(&frames, held), "the child ran on from {held} under a stopped parent: {frames:?}");
+
+    cast[0].play();
+    assert_eq!(stage.child_frames(&mut cast, part_idx, 5), first_run, "the child did not start over with its parent");
+}
+
+/// The tick the parent ends on still moves the child; the ones after it do not.
+#[test]
+fn an_independent_child_moves_on_its_parents_last_tick_and_holds_after_it() {
+    let Some(mut stage) = Stage::new() else { return };
+    let (mut player, mut mover) = (instance_player(), mover());
+    player.set_loop_count(1);
+    let part_idx = part_index("INDEP_LOOP_INFINIT");
+    let mut cast = [&mut player, &mut mover];
+
+    let mut before = child_frame(cast[0], part_idx);
+    for tick in 0.. {
+        assert!(tick < 300, "the parent never finished");
+        stage.tick(&mut cast);
+        if cast[0].just_finished() {
+            break;
+        }
+        before = child_frame(cast[0], part_idx);
+    }
+    let last = child_frame(cast[0], part_idx);
+    assert_ne!(last, before, "the tick the parent finished on did not reach the child");
+
+    let frames = stage.child_frames(&mut cast, part_idx, 10);
+    assert!(stands(&frames, last), "the child ran on from {last} after its parent finished: {frames:?}");
+}
+
+/// Track 0 is what the children belong to: an overlay still playing once it has
+/// finished keeps the pose moving and the updates running, and not the children.
+#[test]
+fn an_overlay_does_not_keep_an_independent_child_moving_past_track_zeros_end() {
+    let Some(mut stage) = Stage::new() else { return };
+    let mut player = instance_player();
+    player.set_loop_count(1);
+    player.set_track_animation(1, "anime_1").unwrap();
+    player.set_track_loop_count(1, 0).unwrap();
+    let part_idx = part_index("INDEP_LOOP_INFINIT");
+    let mut cast = [&mut player];
+    for tick in 0.. {
+        assert!(tick < 300, "track 0 never finished");
+        stage.tick(&mut cast);
+        if cast[0].just_finished() {
+            break;
+        }
+    }
+
+    let last = child_frame(cast[0], part_idx);
+    let mut frames = Vec::new();
+    for _ in 0..10 {
+        stage.tick(&mut cast);
+        assert!(stage.scene.stats().uploaded_bytes > 0, "fixture sanity: the overlay keeps the updates running");
+        frames.push(child_frame(cast[0], part_idx));
+    }
+    assert!(stands(&frames, last), "the child ran on from {last} after track 0 finished: {frames:?}");
+}
+
+/// Effect slots are held with their parent as instance slots are.
+#[test]
+fn an_independent_effect_holds_while_its_parent_is_paused() {
+    let Some(mut stage) = Stage::new() else { return };
+    let (mut player, mut mover) = (effect_player(), mover());
+    let mut cast = [&mut player, &mut mover];
+    for _ in 0..40 {
+        stage.tick(&mut cast);
+    }
+    assert!(stage.scene.stats().prims > 0, "fixture sanity: particles are drawn");
+
+    let held = stage.pixels();
+    cast[0].pause();
+    for _ in 0..10 {
+        stage.tick(&mut cast);
+    }
+    assert!(stage.pixels() == held, "the particles ran on under a paused parent");
+
+    cast[0].resume();
+    for _ in 0..10 {
+        stage.tick(&mut cast);
+    }
+    assert!(stage.pixels() != held, "the particles did not carry on with their parent");
+}
