@@ -87,6 +87,48 @@ fn a_player_with_no_animation_reports_nothing() {
     assert!(!player.just_finished());
 }
 
+/// Held right after `play`, a player draws the frame it starts on and waits there:
+/// the start edge is raised, and the frame's events come with the resume, once.
+#[test]
+fn a_held_start_brings_its_events_with_the_resume() {
+    let Some((device, queue)) = gpu() else {
+        eprintln!("no adapter — skipping");
+        return;
+    };
+    let mut renderer = SSRenderer::new(&device);
+    for pack in EVENT_PACKS {
+        let first = play_through(&mut renderer, &device, &queue, pack, 1.0 / 60.0).first().map(SsEvent::frame_no).expect("the pack fires events");
+        let mut scene = scene(&device, &queue);
+        let mut player = player_for(pack);
+        let mut tick = |player: &mut SSPlayer, delta: f32| {
+            scene.update(&mut renderer, &device, &queue, delta, &mut [player]);
+            player.events().len()
+        };
+
+        player.play_from(first as f32);
+        player.pause();
+        assert_eq!(tick(&mut player, 1.0 / 60.0), 0, "{pack}: the held start fired");
+        assert!(player.just_started(), "{pack}: the start edge does not wait");
+        assert_eq!(player.frame_no(), first as f32, "{pack}: the start frame is the one shown");
+        for _ in 0..3 {
+            assert_eq!(tick(&mut player, 1.0 / 60.0), 0, "{pack}: the held start fired");
+        }
+        player.resume();
+        assert!(tick(&mut player, 0.0) > 0, "{pack}: the resume did not bring the start");
+        assert!(!player.just_started(), "{pack}: resume is not a start");
+        assert_eq!(tick(&mut player, 0.0), 0, "{pack}: the start came twice");
+
+        player.play_from(first as f32);
+        player.stop();
+        for _ in 0..3 {
+            assert_eq!(tick(&mut player, 1.0 / 60.0), 0, "{pack}: a stopped start fired");
+        }
+        // A seek reports where it lands, stopped or not.
+        player.seek(first as f32);
+        assert!(tick(&mut player, 1.0 / 60.0) > 0, "{pack}: a seek while stopped went unreported");
+    }
+}
+
 /// Ringo, on its first animation, not started, plus the name of a second one.
 fn ringo() -> (SSPlayer, String) {
     let mut player = SSPlayer::new();
