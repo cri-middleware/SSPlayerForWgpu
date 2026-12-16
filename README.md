@@ -116,9 +116,9 @@ Building it from this repository is covered in the [Build Guide](./docs/en/devel
 
 Animations are authored in SpriteStudio — **7.6 or later** — and converted ahead of time; this player
 converts nothing at runtime and bundles no converter. Use the desktop
-[SSConverterGUI](https://github.com/cri-middleware/SSConverterGUI), or `ssconverter-cli` — the zip for
-your OS from a [SpriteStudio-SDK Release](https://github.com/cri-middleware/SpriteStudio-SDK/releases)'s
-**Assets** — which converts a project into a folder of `.ssab` files in one command:
+[SSConverterGUI](https://github.com/cri-middleware/SSConverterGUI), or `ssconverter-cli`
+([download for your platform](https://github.com/cri-middleware/SpriteStudio-SDK/blob/HEAD/cli/README.md#prebuilt-binaries-recommended)),
+which converts a project into a folder of `.ssab` files in one command:
 
 ```bash
 ssconverter-cli overall.sspj -o assets/overall

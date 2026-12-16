@@ -14,7 +14,7 @@ authored in SpriteStudio **7.6 or later**.
 | Tool | Use it for |
 |---|---|
 | [SSConverterGUI](https://github.com/cri-middleware/SSConverterGUI) | a desktop drag-and-drop conversion, no toolchain |
-| `ssconverter-cli` — the zip for your OS from a [SpriteStudio-SDK Release](https://github.com/cri-middleware/SpriteStudio-SDK/releases)'s **Assets** | a build pipeline, CI, a watch loop |
+| `ssconverter-cli` — [download for your platform](https://github.com/cri-middleware/SpriteStudio-SDK/blob/HEAD/cli/README.md#prebuilt-binaries-recommended) | a build pipeline, CI, a watch loop |
 
 With `ssconverter-cli` on your `PATH`, one command converts a project into a folder of `.ssab` files
 and the images they name:
