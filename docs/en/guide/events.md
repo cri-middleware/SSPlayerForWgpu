@@ -107,6 +107,14 @@ landed on — so a footstep on frame 7 is not lost because the tick went from 5 
 That is also why each event carries the frame it was **authored** on, which is not necessarily the
 frame it was noticed on.
 
+## The start frame's events wait until playback moves
+
+`pause()` right after `play()` shows the start frame and waits on it. That frame's events do not
+come meanwhile: they come once, on the first update after `resume()`. After a `stop()` right after
+`play()` they do not come at all, and the next `play()` brings its own start frame's. To wait on a
+frame of your choice, use `play_from`. A `seek` is no substitute: the next update brings the events
+of the frame it lands on, stopped or not.
+
 ## With motion blending
 
 Only track 0's animation fires events, and from the moment a `crossfade` on track 0 begins that is
