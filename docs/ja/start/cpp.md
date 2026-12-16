@@ -30,12 +30,12 @@ title: C / C++ ではじめる
 
 === "リリース版"
 
-    各 [`ssplayer-wgpu` の Release](https://github.com/cri-middleware/SSPlayerForWgpu/releases?expanded=true) の **Assets** に、プラットフォームごとの zip（`include/` `lib/` `LICENSE.md` `LICENSE.ja.md` `THIRD_PARTY_NOTICES.md` `README.md` `docs/`）が付いています：
+    最新のリリースに、プラットフォームごとの zip（`include/` `lib/` `LICENSE.md` `LICENSE.ja.md` `THIRD_PARTY_NOTICES.md` `README.md` `docs/`）が付いています（すべての版は [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWgpu/releases?expanded=true) にあります）：
 
     | zip | 対象 |
     |---|---|
-    | `ssplayer-wgpu-windows-x86_64.zip` | Windows / MSVC（DX12） |
-    | `ssplayer-wgpu-macos-universal.zip` | macOS。arm64 + x86_64 が 1 本に（Metal） |
+    | [`ssplayer-wgpu-windows-x86_64.zip`](https://github.com/cri-middleware/SSPlayerForWgpu/releases/latest/download/ssplayer-wgpu-windows-x86_64.zip) | Windows / MSVC（DX12） |
+    | [`ssplayer-wgpu-macos-universal.zip`](https://github.com/cri-middleware/SSPlayerForWgpu/releases/latest/download/ssplayer-wgpu-macos-universal.zip) | macOS。arm64 + x86_64 が 1 本に（Metal） |
 
     **静的ライブラリをリンクします**。自分のバイナリに組み込まれるので、横に置いて配布するランタイム依存はありません。macOS の zip には `lib/libssplayer_wgpu.dylib` も入っています。Python・.NET・Dart の FFI のように、ライブラリをリンクせずに読み込むホスト向けです。Developer ID で署名・公証してあるので、ダウンロードしたものを macOS がそのまま読み込みます（初回は Gatekeeper がチケットをオンラインで確かめます）。install name は `@rpath/libssplayer_wgpu.dylib` です。Windows で DLL が必要な場合はソースからビルドしてください（`build.ps1` が生成します）。Linux でもソースからビルドします。Linux 向けのライブラリはリリースの zip に含まれません。
 

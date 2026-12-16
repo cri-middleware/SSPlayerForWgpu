@@ -75,13 +75,16 @@ surprise.
 
 ### C and C++
 
-The C face is a cdylib / staticlib plus a generated header. Each
-[`ssplayer-wgpu` Release](https://github.com/cri-middleware/SSPlayerForWgpu/releases?expanded=true)
-carries the static library as one zip per platform under **Assets** —
-`ssplayer-wgpu-windows-x86_64.zip` (MSVC, `/MD` runtime) and `ssplayer-wgpu-macos-universal.zip`
+The C face is a cdylib / staticlib plus a generated header. The latest release carries the static
+library as one zip per platform —
+[`ssplayer-wgpu-windows-x86_64.zip`](https://github.com/cri-middleware/SSPlayerForWgpu/releases/latest/download/ssplayer-wgpu-windows-x86_64.zip)
+(MSVC, `/MD` runtime) and
+[`ssplayer-wgpu-macos-universal.zip`](https://github.com/cri-middleware/SSPlayerForWgpu/releases/latest/download/ssplayer-wgpu-macos-universal.zip)
 (arm64 + x86_64, with the shared library beside the static one, signed and notarized) — each
 holding `include/`, `lib/`, `LICENSE.md`, `LICENSE.ja.md`, `THIRD_PARTY_NOTICES.md`, and the
-documentation as Markdown (`README.md`, `docs/`), with `SHA256SUMS` beside them.
+documentation as Markdown (`README.md`, `docs/`). Every version is on
+[GitHub Releases](https://github.com/cri-middleware/SSPlayerForWgpu/releases?expanded=true), with a
+`SHA256SUMS` beside its zips.
 [Get started with C / C++](./docs/en/start/cpp.md) covers linking it, building for the static
 runtime (`/MT`), and building from a checkout — on Linux, or for the Windows DLL — and the C++
 viewers under [`examples/`](#-samples) are the shortest working reference to copy from.
