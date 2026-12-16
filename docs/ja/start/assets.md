@@ -10,7 +10,7 @@
 | ツール | 用途 |
 |---|---|
 | [SSConverterGUI](https://github.com/cri-middleware/SSConverterGUI) | デスクトップでドラッグ＆ドロップ。ツールチェイン不要 |
-| `ssconverter-cli` —— [SpriteStudio-SDK の Release](https://github.com/cri-middleware/SpriteStudio-SDK/releases) の **Assets** にある OS ごとの zip | ビルドパイプライン、CI、watch ループ |
+| `ssconverter-cli` —— [CLI の README の表](https://github.com/cri-middleware/SpriteStudio-SDK/blob/HEAD/cli/README.ja.md#ビルド済みバイナリ推奨)から OS ごとの zip をダウンロード | ビルドパイプライン、CI、watch ループ |
 
 `ssconverter-cli` を `PATH` に置けば、1 つのコマンドでプロジェクトを `.ssab` と、それが参照する画像のフォルダに変換できます。
 

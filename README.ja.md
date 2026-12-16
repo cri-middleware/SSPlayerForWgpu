@@ -94,7 +94,7 @@ JavaScript 側から読むべきガイドは [Web ではじめる](./docs/ja/sta
 ### その `.ssab` はどこから来るのか
 
 アニメーションは SpriteStudio（**7.6 以上**）で制作し、事前に変換します。このプレイヤーは実行時には何も変換せず、コンバータも同梱しません。デスクトップの
-[SSConverterGUI](https://github.com/cri-middleware/SSConverterGUI) か、`ssconverter-cli` を使ってください。`ssconverter-cli` は [SpriteStudio-SDK の Release](https://github.com/cri-middleware/SpriteStudio-SDK/releases) の **Assets** にある OS ごとの zip で、プロジェクトを 1 つのコマンドで `.ssab` のフォルダに変換します。
+[SSConverterGUI](https://github.com/cri-middleware/SSConverterGUI) か、`ssconverter-cli` を使ってください。`ssconverter-cli` は [CLI の README の表](https://github.com/cri-middleware/SpriteStudio-SDK/blob/HEAD/cli/README.ja.md#ビルド済みバイナリ推奨)から OS ごとの zip をダウンロードでき、プロジェクトを 1 つのコマンドで `.ssab` のフォルダに変換します。
 
 ```bash
 ssconverter-cli overall.sspj -o assets/overall
