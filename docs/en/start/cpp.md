@@ -34,14 +34,15 @@ functions a frame; it renders through **DirectX 12 on Windows, Metal on macOS an
 
 === "Released"
 
-    Each [`ssplayer-wgpu` Release](https://github.com/cri-middleware/SSPlayerForWgpu/releases?expanded=true)
-    carries one zip per platform under **Assets**, each holding `include/`, `lib/`, `LICENSE.md`,
+    The latest release carries one zip per platform
+    (every version is on [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWgpu/releases?expanded=true)),
+    each holding `include/`, `lib/`, `LICENSE.md`,
     `LICENSE.ja.md`, `THIRD_PARTY_NOTICES.md`, `README.md` and `docs/`:
 
     | Zip | For |
     |---|---|
-    | `ssplayer-wgpu-windows-x86_64.zip` | Windows, MSVC (DX12) |
-    | `ssplayer-wgpu-macos-universal.zip` | macOS, arm64 + x86_64 in one library (Metal) |
+    | [`ssplayer-wgpu-windows-x86_64.zip`](https://github.com/cri-middleware/SSPlayerForWgpu/releases/latest/download/ssplayer-wgpu-windows-x86_64.zip) | Windows, MSVC (DX12) |
+    | [`ssplayer-wgpu-macos-universal.zip`](https://github.com/cri-middleware/SSPlayerForWgpu/releases/latest/download/ssplayer-wgpu-macos-universal.zip) | macOS, arm64 + x86_64 in one library (Metal) |
 
     **Link the static library** — it goes into your own binary, and there is no runtime dependency
     to ship beside it. The macOS zip also carries `lib/libssplayer_wgpu.dylib`, for a host that loads
