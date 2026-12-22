@@ -136,9 +136,9 @@ the constraints a change most often breaks are in [CONTRIBUTING.md](./CONTRIBUTI
   — one evaluation driving many instances — a second time. Two players over one
   `.ssab` is what serves it meanwhile: `SSPack` is three `Arc`s, the renderer
   uploads an atlas once, and two trees fed the same `dt` stay identical down to
-  the effect particles, whose seed is the part index. A tool whose preview must
-  *be* its output wants neither — render once into a texture it owns and present
-  that texture in both places.
+  the effect particles, whose seed comes from the pack alone. A tool whose preview
+  must *be* its output wants neither — render once into a texture it owns and
+  present that texture in both places.
 - **A counter for dropped mask writers.** Player safety stays minimal here: a pack
   past the 96 writers both backends share (*Exact masks* above) is the data's to
   fix, not a tally for the player to keep.
