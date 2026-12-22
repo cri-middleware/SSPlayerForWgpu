@@ -3229,10 +3229,13 @@ fn build_rig(
                     }
                 }
                 PartType::PartTypeEffect => {
-                    if let Some(eff) = part.part_type_as_part_type_effect()
-                        && let Ok(slot) = EffectSlot::new(static_res, eff.ref_effect_name_hash(), i as u32)
-                    {
-                        effects.insert(i, EffectPart { slot, plan: Vec::new() });
+                    if let Some(eff) = part.part_type_as_part_type_effect() {
+                        let name_hash = eff.ref_effect_name_hash();
+                        // Every SpriteStudio player seeds a part this way, so one
+                        // pack gives the same particles in all of them.
+                        if let Ok(slot) = EffectSlot::new(static_res, name_hash, i as u32 ^ name_hash) {
+                            effects.insert(i, EffectPart { slot, plan: Vec::new() });
+                        }
                     }
                 }
                 _ => {}
@@ -3986,3 +3989,26 @@ fn decode_and_register(renderer: &mut SSRenderer, device: &wgpu::Device, queue: 
 /// textures itself (the web face decodes with `createImageBitmap`).
 #[cfg(not(feature = "embedded"))]
 fn decode_and_register(_: &mut SSRenderer, _: &wgpu::Device, _: &wgpu::Queue, _: &[(u32, &[u8], Retention)]) {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Any other seed draws particles of its own from a pack the other players
+    /// agree on, and nothing else in the suite would notice.
+    #[test]
+    fn an_effect_part_is_seeded_with_its_index_and_its_effects_name() {
+        let bytes = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets/overall/Effect.ssab")).expect("the fixture did not load; run scripts/deploy-examples.sh");
+        let mut player = SSPlayer::new();
+        player.load_ssab("Effect", &bytes).unwrap();
+        player.set_animation("anime_1").unwrap();
+
+        let parts = unsafe { root_as_ss_anime_binary_unchecked(&bytes) }.parts();
+        let effects = &player.root.as_ref().unwrap().effects;
+        assert!(!effects.is_empty(), "the fixture has no effect part");
+        for (&i, effect) in effects {
+            let name_hash = parts.get(i).part_type_as_part_type_effect().unwrap().ref_effect_name_hash();
+            assert_eq!(effect.slot.get_seed(), i as u32 ^ name_hash, "part {i}");
+        }
+    }
+}
