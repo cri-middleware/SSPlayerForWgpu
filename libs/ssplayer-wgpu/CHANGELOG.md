@@ -6,6 +6,16 @@ All notable changes to `ssplayer-wgpu` are documented here. The format is based 
 
 ## [Unreleased]
 
+### Changed
+- **Independently played instances and effects move only while the character plays.** They kept
+  running under a pause, and after track 0 had ended while another track played on. Now they hold
+  where they are; `resume` carries them on and `play` starts them over. A paused character with one
+  no longer makes its scene rebuild the frame on every update.
+- **The start frame's events wait until playback moves.** `pause` right after `play` still fired the
+  start frame's user data, signals and audio, and so did `stop`. Now they come once, on the first
+  update after `resume`; after `stop` they do not come, and the next `play` brings its own. A game
+  that relied on them arriving while paused receives them on `resume`. Seeks are unchanged.
+
 ## [7.0.0-beta.2] - 2026-12-02
 
 ### Changed
