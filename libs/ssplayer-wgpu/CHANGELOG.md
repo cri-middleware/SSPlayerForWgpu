@@ -6,6 +6,8 @@ All notable changes to `ssplayer-wgpu` are documented here. The format is based 
 
 ## [Unreleased]
 
+## [7.0.0] - 2026-12-24
+
 ### Changed
 - **Independently played instances and effects move only while the character plays.** They kept
   running under a pause, and after track 0 had ended while another track played on. Now they hold

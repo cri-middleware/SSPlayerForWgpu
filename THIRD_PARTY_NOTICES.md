@@ -3515,7 +3515,7 @@ limitations under the License.
 Used by:
 - **ssab 7.0.0** (https://github.com/cri-middleware/SpriteStudio-SDK)
 - **ssruntime 7.0.0** (https://github.com/cri-middleware/SpriteStudio-SDK)
-- **ssplayer-wgpu 7.0.0-beta.2** (https://github.com/cri-middleware/SSPlayerForWgpu)
+- **ssplayer-wgpu 7.0.0** (https://github.com/cri-middleware/SSPlayerForWgpu)
 
 ```text
 Copyright (c) CRI Middleware Co., Ltd.
