@@ -77,8 +77,8 @@
   },
   "license": "BSD-3-Clause",
   "devDependencies": {
-    "rimraf": "^6.1.4",
+    "rimraf": "^6.1.6",
     "tsdown": "^0.22.14",
-    "typescript": "^7.0.2"
+    "typescript": "~7.0.2"
   }
 }
