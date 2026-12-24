@@ -16,7 +16,7 @@ We would like to thank the authors and contributors of these open-source project
 
 ## Overview of Licenses
 
-- [Apache License 2.0](#Apache-2.0) (104)
+- [Apache License 2.0](#Apache-2.0) (103)
 - [MIT License](#MIT) (11)
 - [BSD 3-Clause &quot;New&quot; or &quot;Revised&quot; License](#BSD-3-Clause) (3)
 - [zlib License](#Zlib) (2)
@@ -28,7 +28,7 @@ We would like to thank the authors and contributors of these open-source project
 ### <a id="Apache-2.0"></a>Apache License 2.0
 
 Used by:
-- **wide 1.7.1** (https://github.com/Lokathor/wide)
+- **wide 1.8.0** (https://github.com/Lokathor/wide)
 
 ```text
 
@@ -887,8 +887,8 @@ Used by:
 ### <a id="Apache-2.0"></a>Apache License 2.0
 
 Used by:
-- **moxcms 0.8.1** (https://github.com/awxkee/moxcms.git)
-- **pxfm 0.1.30** (https://github.com/awxkee/pxfm)
+- **moxcms 0.8.2** (https://github.com/awxkee/moxcms.git)
+- **pxfm 0.2.3** (https://github.com/awxkee/pxfm)
 
 ```text
                                  Apache License
@@ -1100,8 +1100,8 @@ Used by:
 
 Used by:
 - **codespan-reporting 0.13.1** (https://github.com/brendanzab/codespan)
-- **zune-core 0.5.4** (https://github.com/etemesi254/zune-image)
-- **zune-jpeg 0.5.15** (https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg)
+- **zune-core 0.5.6** (https://github.com/etemesi254/zune-image)
+- **zune-jpeg 0.5.19** (https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg)
 
 ```text
                                  Apache License
@@ -1958,7 +1958,7 @@ Used by:
 - **flate2 1.1.11** (https://github.com/rust-lang/flate2-rs)
 - **hashbrown 0.16.1** (https://github.com/rust-lang/hashbrown)
 - **hashbrown 0.17.2** (https://github.com/rust-lang/hashbrown)
-- **indexmap 2.14.2** (https://github.com/indexmap-rs/indexmap)
+- **indexmap 2.15.0** (https://github.com/indexmap-rs/indexmap)
 - **js-sys 0.3.107** (https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys)
 - **khronos-egl 6.0.0** (https://github.com/timothee-haudebourg/khronos-egl)
 - **lock_api 0.4.14** (https://github.com/Amanieu/parking_lot)
@@ -1972,7 +1972,7 @@ Used by:
 - **renderdoc-sys 1.1.0** (https://github.com/ebkalderon/renderdoc-rs)
 - **rustc-hash 1.1.0** (https://github.com/rust-lang-nursery/rustc-hash)
 - **scopeguard 1.2.0** (https://github.com/bluss/scopeguard)
-- **smallvec 1.16.6** (https://github.com/smallvec/smallvec)
+- **smallvec 1.16.7** (https://github.com/smallvec/smallvec)
 - **unicode-width 0.2.3** (https://github.com/unicode-rs/unicode-width)
 - **wasm-bindgen-futures 0.4.80** (https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/futures)
 - **wasm-bindgen-macro-support 0.2.130** (https://github.com/wasm-bindgen/wasm-bindgen/tree/main/crates/macro-support)
@@ -3325,7 +3325,6 @@ Apache License
 Used by:
 - **bytemuck 1.25.2** (https://github.com/Lokathor/bytemuck)
 - **bytemuck_derive 1.12.1** (https://github.com/Lokathor/bytemuck)
-- **safe_arch 1.2.0** (https://github.com/Lokathor/safe_arch)
 
 ```text
 Apache License
@@ -3403,7 +3402,7 @@ Used by:
 - **half 2.7.1** (https://github.com/VoidStarKat/half-rs)
 - **image-webp 0.2.5** (https://github.com/image-rs/image-webp)
 - **image 0.25.10** (https://github.com/image-rs/image)
-- **libc 0.2.191** (https://github.com/rust-lang/libc)
+- **libc 0.2.192** (https://github.com/rust-lang/libc)
 - **litrs 1.1.0** (https://github.com/LukasKalbertodt/litrs)
 - **miniz_oxide 0.8.9** (https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide)
 - **miniz_oxide 0.9.1** (https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide)
@@ -3413,7 +3412,7 @@ Used by:
 - **objc2-core-graphics 0.3.2** (https://github.com/madsmtm/objc2)
 - **objc2-metal 0.3.2** (https://github.com/madsmtm/objc2)
 - **objc2-quartz-core 0.3.2** (https://github.com/madsmtm/objc2)
-- **pin-project-lite 0.2.18** (https://github.com/taiki-e/pin-project-lite)
+- **pin-project-lite 0.2.19** (https://github.com/taiki-e/pin-project-lite)
 - **proc-macro2 1.0.107** (https://github.com/dtolnay/proc-macro2)
 - **profiling 1.0.18** (https://github.com/aclysma/profiling)
 - **quote 1.0.47** (https://github.com/dtolnay/quote)
@@ -3422,8 +3421,8 @@ Used by:
 - **spirv 0.4.0+sdk-1.4.341.0** (https://github.com/gfx-rs/rspirv)
 - **syn 2.0.119** (https://github.com/dtolnay/syn)
 - **syn 3.0.10** (https://github.com/dtolnay/syn)
-- **thiserror-impl 2.0.21** (https://github.com/dtolnay/thiserror)
-- **thiserror 2.0.21** (https://github.com/dtolnay/thiserror)
+- **thiserror-impl 2.0.24** (https://github.com/dtolnay/thiserror)
+- **thiserror 2.0.24** (https://github.com/dtolnay/thiserror)
 - **unicode-ident 1.0.27** (https://github.com/dtolnay/unicode-ident)
 - **wgpu-core-deps-apple 30.0.2** (https://github.com/gfx-rs/wgpu)
 - **wgpu-core-deps-windows-linux-android 30.0.2** (https://github.com/gfx-rs/wgpu)
@@ -3514,8 +3513,8 @@ limitations under the License.
 ### <a id="BSD-3-Clause"></a>BSD 3-Clause &quot;New&quot; or &quot;Revised&quot; License
 
 Used by:
-- **ssab 7.0.0-beta.1** (https://github.com/cri-middleware/SpriteStudio-SDK)
-- **ssruntime 7.0.0-beta.1** (https://github.com/cri-middleware/SpriteStudio-SDK)
+- **ssab 7.0.0** (https://github.com/cri-middleware/SpriteStudio-SDK)
+- **ssruntime 7.0.0** (https://github.com/cri-middleware/SpriteStudio-SDK)
 - **ssplayer-wgpu 7.0.0-beta.2** (https://github.com/cri-middleware/SSPlayerForWgpu)
 
 ```text
