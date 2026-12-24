@@ -4,7 +4,7 @@ name: Release
 # same inputs always produces the same result:
 #
 #   versions     `<package>@<version>` (today `ssplayer-wgpu@X.Y.Z`; the Bevy
-#                adapter is released by hand, and this refuses it).
+#                adapter's version is set by a pull request, and this refuses it).
 #                scripts/set-versions.mjs writes it in every job, so each one
 #                builds the same tree, and turns the package's `## [Unreleased]`
 #                notes into that version's CHANGELOG.md section. The package job
@@ -32,6 +32,13 @@ name: Release
 #                shows here first; without them it is left ad-hoc signed, with
 #                a warning, where a release stops.
 #
+#   publish_crates
+#                A run of its own, from a tag: the crate the tag names goes to
+#                crates.io, and nothing else happens. A crates.io version is
+#                permanent, so `ssplayer-wgpu-v*` needs its Release published
+#                first. `ssplayer-bevy-v*` has no Release, and the tag is enough.
+#                A version already on crates.io is skipped.
+#
 # A release gets a `ssplayer-wgpu-v<version>` tag and a DRAFT GitHub Release
 # carrying the zips, the npm tarball, the preview shell, SHA256SUMS and a link to
 # the package's CHANGELOG.md, which is where the notes are. A maintainer checks
@@ -39,7 +46,8 @@ name: Release
 #
 # Staging needs no secret. The package on npm has a trusted publisher for this
 # repository and this workflow file, allowed to stage, and the package job's
-# id-token is what npm trusts.
+# id-token is what npm trusts. crates.io trusts this workflow file the same way,
+# set per crate.
 #
 # Signing does. The macOS zip carries the shared library, which a downloaded
 # copy loads only once it is signed with a Developer ID and notarized, and the
@@ -63,6 +71,10 @@ on:
         description: 'Build and check everything, but commit, tag, release and stage nothing'
         type: boolean
         default: false
+      publish_crates:
+        description: 'Publish the crate to crates.io, for good, and do nothing else. Only from an ssplayer-wgpu-v* tag whose Release is published, or an ssplayer-bevy-v* tag.'
+        type: boolean
+        default: false
 
 env:
   CARGO_TERM_COLOR: always
@@ -82,7 +94,7 @@ jobs:
     name: 📝 Changelog
     # Release from main, or from a maint/ branch for a patch to an earlier line
     # (RELEASING.md). Refuse anything else, even if dispatched on it.
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/maint/')
+    if: ${{ !inputs.publish_crates && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/maint/')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -510,3 +522,82 @@ jobs:
           fi
           echo "$out"
           echo "::notice::Staged ${name}@${version} under '${dist_tag}' — approve it on npmjs.com or with npm stage approve."
+
+  crates:
+    name: 📦 crates.io
+    if: ${{ inputs.publish_crates }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write # exchanged for a crates.io token that lasts 30 minutes
+
+    steps:
+      - name: Work out the crate from the tag
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          case "$GITHUB_REF" in
+            refs/tags/ssplayer-wgpu-v*)
+              crate=ssplayer-wgpu
+              if [ "$(gh release view "$GITHUB_REF_NAME" --json isDraft -q .isDraft)" != false ]; then
+                echo "::error::${GITHUB_REF_NAME} has no published Release — publish it first"
+                exit 1
+              fi
+              ;;
+            refs/tags/ssplayer-bevy-v*) crate=ssplayer-bevy ;;
+            *) echo "::error::${GITHUB_REF_NAME} is not an ssplayer-wgpu-v* or ssplayer-bevy-v* tag"; exit 1 ;;
+          esac
+          echo "crate=${crate}" >> "$GITHUB_OUTPUT"
+
+      # The submodule because cargo reads the SDK crates' manifests by path; what
+      # it builds against, and uploads, is the SDK on crates.io.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
+
+      - name: Check the version
+        id: version
+        env:
+          CRATE: ${{ steps.tag.outputs.crate }}
+        run: |
+          set -euo pipefail
+          version="$(cargo metadata --locked --no-deps --format-version 1 | jq -r --arg c "$CRATE" '.packages[] | select(.name == $c) | .version')"
+          if [ "${CRATE}-v${version}" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::the tag is ${GITHUB_REF_NAME}, but ${CRATE} is ${version}"
+            exit 1
+          fi
+          status="$(curl -sS --retry 3 -o /dev/null -w '%{http_code}' -A "$GITHUB_REPOSITORY" "https://crates.io/api/v1/crates/${CRATE}/${version}")"
+          case "$status" in
+            200) echo "::notice::${CRATE} ${version} is already on crates.io — skipping." ;;
+            404) echo "pending=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::crates.io answered ${status} for ${CRATE}"; exit 1 ;;
+          esac
+
+      # Built before the token is asked for: it lasts 30 minutes, and the
+      # adapter compiles Bevy.
+      - name: Build the crate as crates.io will have it
+        if: steps.version.outputs.pending == 'true'
+        env:
+          CRATE: ${{ steps.tag.outputs.crate }}
+        run: cargo publish -p "$CRATE" --locked --dry-run
+
+      - name: Authenticate to crates.io
+        id: auth
+        if: steps.version.outputs.pending == 'true'
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+
+      - name: Publish the crate
+        if: steps.version.outputs.pending == 'true'
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+          CRATE: ${{ steps.tag.outputs.crate }}
+        run: cargo publish -p "$CRATE" --locked --no-verify

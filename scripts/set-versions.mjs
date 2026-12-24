@@ -13,8 +13,8 @@
 //                   version the CDN samples in examples/cdn pin; and the
 //                   player's own line in THIRD_PARTY_NOTICES.md.
 //   ssplayer-bevy   libs/ssplayer-bevy/Cargo.toml's [package] version and its
-//                   entry in Cargo.lock. The adapter is versioned on its own and
-//                   released by hand, not by release.yml, which refuses it
+//                   entry in Cargo.lock. The adapter is versioned on its own, by
+//                   a pull request: release.yml refuses it in `versions`
 //                   (RELEASING.md, "Releasing the Bevy adapter").
 //
 // It also turns the `## [Unreleased]` notes in the package's CHANGELOG.md into
