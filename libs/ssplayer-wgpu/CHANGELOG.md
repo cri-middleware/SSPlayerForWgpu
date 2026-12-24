@@ -18,6 +18,15 @@ All notable changes to `ssplayer-wgpu` are documented here. The format is based 
 - **Effect particles come out as in the other SpriteStudio players.** An effect part was seeded with
   its index alone, where the others mix in the effect's name, so the same pack scattered its particles
   differently here. An effect whose random seed is locked in SpriteStudio does not change.
+- **Built on SpriteStudio-SDK 7.0.0**, up from 7.0.0-beta.1. A pack already converted plays as it is.
+
+### Fixed
+- **An effect that changes only in independent playback carries on.** When track 0 crossfaded or
+  switched to an animation that keys the same effect part on the same frame, and the two keys
+  differed only in independent playback, the effect started over.
+- **An `OverwriteOnNextKeyframe` override set on the start frame is kept** when a frame is built
+  before the first update. A color or cell override set after `play`, on a start frame that has a
+  key, was handed back to the animation at once.
 
 ## [7.0.0-beta.2] - 2026-12-02
 
