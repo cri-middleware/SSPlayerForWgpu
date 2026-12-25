@@ -1431,6 +1431,12 @@ impl SSPlayer {
         self.started_edge = false;
         self.start_pending = false;
         self.rebuild = true;
+        // The setup emptied the world matrices, and a host may read a part's
+        // transform before the next update.
+        if let Some(root) = &mut self.root {
+            let frame_no = root.context.get_frame_no();
+            let _ = root.context.get_frame_data(frame_no);
+        }
         Ok(())
     }
 
