@@ -186,9 +186,12 @@ wait for the animation. A refused one is logged. The result comes back in
 [`SsTrackState`](#sstrackstate), where an `AddSource` finds its handle.
 
 ```rust
-fn run(mut tracks: MessageWriter<SsTrackCommand>, character: Single<(Entity, &mut SsPlayer)>) {
-    let (entity, mut player) = character.into_inner();
-    tracks.write(SsTrackCommand { entity, command: TrackCommand::SetSync { track: 0, sync: TrackSync::Start } });
+fn keep_in_step(mut tracks: MessageWriter<SsTrackCommand>, character: Single<Entity, Added<SsPlayer>>) {
+    // Before the switch: one sent in the same frame applies after the crossfade has begun.
+    tracks.write(SsTrackCommand { entity: *character, command: TrackCommand::SetSync { track: 0, sync: TrackSync::Start } });
+}
+
+fn run(mut player: Single<&mut SsPlayer>) {
     // Track 0 crossfades through the component.
     player.transition_ms = 300.0;
     player.animation = "run".into();
