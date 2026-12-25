@@ -171,11 +171,11 @@ pub(crate) fn dispatch_feedback(
             for event in feedback.events.drain(..) {
                 events.write(SsEventMessage { entity: feedback.entity, event });
             }
-            if feedback.finished_edge {
-                finished.write(SsFinished { entity: feedback.entity });
-            }
             if feedback.looped {
                 looped.write(SsLooped { entity: feedback.entity });
+            }
+            if feedback.finished_edge {
+                finished.write(SsFinished { entity: feedback.entity });
             }
         }
     });

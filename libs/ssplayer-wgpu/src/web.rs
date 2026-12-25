@@ -1057,9 +1057,10 @@ impl SsPlayerWeb {
     ///
     /// [`SSPlayer::load_with`] holds `&mut SSPlayer` across its awaits, and on this
     /// face the player lives inside the one cell everything else borrows — so it
-    /// is lifted out for the duration and put back after. The slot keeps a blank
-    /// player meanwhile, which draws nothing: it has no animation yet, which is
-    /// the only state a load can be in.
+    /// is lifted out for the duration and put back after. The slot keeps a
+    /// [stand-in](SSPlayer::stand_in) meanwhile, which has no animation and draws
+    /// nothing. It answers with the player's settings, and what the page sets on
+    /// it goes to the loaded player.
     ///
     /// If the handle is destroyed while the load is in flight, the finished
     /// player is dropped rather than written back over its successor — the same
@@ -1082,16 +1083,18 @@ impl SsPlayerWeb {
             let entry = ctx.surfaces.get_mut(self.surface).ok_or_else(|| gone("surface"))?;
             let slot = entry.players.get_mut(self.id).ok_or_else(|| gone("player"))?;
             self.loading.set(true);
-            core::mem::take(slot)
+            let stand_in = slot.stand_in();
+            core::mem::replace(slot, stand_in)
         };
 
-        let (player, out) = body(taken).await;
+        let (mut player, out) = body(taken).await;
         self.loading.set(false);
 
         let ctx = &mut *self.ctx.borrow_mut();
         if let Some(entry) = ctx.surfaces.get_mut(self.surface)
             && let Some(slot) = entry.players.get_mut(self.id)
         {
+            player.take_settings(core::mem::take(slot));
             *slot = player;
         }
         Ok(out)

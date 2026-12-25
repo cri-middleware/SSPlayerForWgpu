@@ -280,7 +280,7 @@ export class SsPlayerWebGPUElement extends ElementBase {
   /**
    * Re-dispatch what the last frame did as DOM events, in the order the Bevy
    * adapter raises its messages: the start edge, the timeline events, then the
-   * completion and loop edges. The stems are the family's (`animationFinished`,
+   * loop and completion edges. The stems are the family's (`animationFinished`,
    * `userData`, …), lower-cased as DOM event names are; the timeline events
    * carry `player.events()`'s objects as `detail`. They do not bubble.
    */
@@ -294,9 +294,11 @@ export class SsPlayerWebGPUElement extends ElementBase {
       this._emit(String(event.kind).toLowerCase(), event);
       if (this.player !== player) return;
     }
-    if (player.justFinished()) this._emit('animationfinished');
-    if (this.player !== player) return;
+    // Read together: a listener that plays again takes the finish back.
+    const finished = player.justFinished();
     if (player.justLooped()) this._emit('animationlooped');
+    if (this.player !== player) return;
+    if (finished) this._emit('animationfinished');
   }
 
   private _emit(type: string, detail?: unknown): void {

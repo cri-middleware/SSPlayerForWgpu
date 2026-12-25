@@ -258,6 +258,45 @@ fn a_synced_child_follows_the_parent_on_its_transition_tick() {
     assert!((frames[0] - parent).abs() < 1e-3, "on its transition tick the synced child is at {} while its parent is at {parent}", frames[0]);
 }
 
+/// What a synced child carries is looked up at its own playhead, so that has to
+/// stand where the slot put the child from its first tick on: a stopped player
+/// takes no other.
+#[test]
+fn a_synced_child_that_starts_partway_draws_its_own_effects() {
+    let Some((device, queue)) = gpu() else {
+        eprintln!("no GPU adapter available, skipping");
+        return;
+    };
+    let mut renderer = SSRenderer::new(&device);
+    load_textures(&mut renderer, &device, &queue);
+    let parent = std::fs::read(format!("{}/Instance.ssab", asset_dir())).expect(FIXTURE);
+    // In the place of the pack the instances name, one whose effects start on
+    // frame 0 and on a later key.
+    let effects = std::fs::read(format!("{}/Effect.ssab", asset_dir())).expect(FIXTURE);
+    for frame in [15.0, 30.0, 40.0] {
+        let mut player = SSPlayer::new();
+        player.add_ssab("Instance_SourceAnime", &effects).expect(FIXTURE);
+        player.load_ssab("Instance", &parent).expect(FIXTURE);
+        player.set_animation("anime_1").expect(FIXTURE);
+        player.set_transform(W as f32 / 2.0, H as f32 / 2.0, 0.25, 0.25, 0.0);
+        let mut scene = SSScene::new(&device, &SceneConfig { color_format: wgpu::TextureFormat::Rgba8Unorm, stencil_format: None, mask: MaskBackend::None });
+        scene.set_viewport(&queue, W as f32, H as f32, false);
+        player.seek(frame);
+        // No time passes, so the second tick can only draw what the first did.
+        let mut draw = |player: &mut SSPlayer| {
+            scene.update(&mut renderer, &device, &queue, 0.0, &mut [player]);
+            (scene.stats().prims, render(&device, &queue, &renderer, &scene))
+        };
+        let first = draw(&mut player);
+        // Anything that asks for the frame again; a player at rest keeps it.
+        player.set_sub_frame_enabled(false);
+        let second = draw(&mut player);
+        assert!(second.0 > 0, "frame {frame}: no particle, so this proves nothing");
+        assert_eq!(first.0, second.0, "frame {frame}: the particles of the first tick, and of the next");
+        assert!(first.1 == second.1, "frame {frame}: the two ticks draw differently");
+    }
+}
+
 /// The ticks on which `Instance.ssab` raised its loop pulse over `ticks` ticks
 /// of 1/60 s, with the playhead running `direction` and `style` and looping
 /// forever.

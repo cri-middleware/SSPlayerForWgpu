@@ -222,6 +222,31 @@ fn transport_set_before_the_first_animation_holds_across_a_new_pack() {
     }
 }
 
+/// Track 0's settings are the player's, whichever call names them, so they hold
+/// across a new pack as well.
+#[test]
+fn transport_set_through_track_zero_holds_across_a_new_pack() {
+    let mut player = loaded();
+    player.set_track_speed(0, 0.5).unwrap();
+    player.set_track_frame_rate(0, 12).unwrap();
+    player.set_track_frame_skip_enabled(0, false).unwrap();
+    player.set_track_playback_direction(0, PlaybackDirection::Backward, PlaybackStyle::PingPong).unwrap();
+    // Another track's are its own.
+    let other = player.animation_names().unwrap()[0].clone();
+    player.set_track_animation(1, &other).unwrap();
+    player.set_track_speed(1, 3.0).unwrap();
+    player.set_track_frame_rate(1, 24).unwrap();
+
+    player.load(format!("{}/Ringo/Ringo.ssab", asset_root())).unwrap();
+    let anim = player.animation_names().unwrap().first().cloned().unwrap();
+    player.set_animation(&anim).unwrap();
+
+    assert_eq!(player.speed_scale(), 0.5);
+    assert_eq!(player.frame_rate(), 12);
+    assert!(!player.frame_skip_enabled());
+    assert_eq!((player.playback_direction(), player.playback_style()), (PlaybackDirection::Backward, PlaybackStyle::PingPong));
+}
+
 /// A speed at or below zero is the stop the runtime turns it into, whether or
 /// not a tree exists yet to hand it to.
 #[test]
