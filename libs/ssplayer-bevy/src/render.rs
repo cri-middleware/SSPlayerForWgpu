@@ -258,8 +258,10 @@ pub(crate) fn sync_players(mut state: Option<ResMut<SsRenderState>>, extracted: 
             }
             // The tree plays on, and the player carries the heading and the loop
             // count over; only the section, frame numbers of the animation it
-            // was set on, is the new animation's to be given again.
-            slot.section = None;
+            // was set on, is the new animation's to be given again. Not when there
+            // is none: it was laid whole, and setting any section heads it back,
+            // out of the phase the track's sync gave it.
+            slot.section = extracted_player.playback.animation_section.is_none().then_some(None);
         } else if built_from_named_pack && !extracted_player.animation.is_empty() && slot.animation != extracted_player.animation {
             slot.animation.clone_from(&extracted_player.animation);
             if let Err(err) = slot.player.set_animation(&extracted_player.animation) {

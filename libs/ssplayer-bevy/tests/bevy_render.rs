@@ -890,3 +890,43 @@ fn track_zero_crossfades_by_its_animation_and_refuses_commands() {
     assert!(back.fade_progress.is_some(), "changing back did not crossfade");
     assert_ne!(back.main_source, walk.main_source, "track 0 did not change back");
 }
+
+/// `TrackSync::Start` starts the incoming animation where the outgoing one
+/// stands in its cycle. A section is asked of the incoming one again, and it
+/// heads the animation back, so only a section the host set may be sent.
+#[test]
+fn a_synced_crossfade_starts_in_phase() {
+    if !Path::new(&fixture(RINGO_PACK)).exists() {
+        eprintln!("assets not generated, skipping");
+        return;
+    }
+    for section in [None, Some((5, 25))] {
+        let Some((mut app, handle, _captured)) = headless_app() else {
+            eprintln!("no GPU adapter available, skipping");
+            return;
+        };
+        app.world_mut().spawn((Camera2d, Camera { clear_color: ClearColorConfig::Custom(Color::BLACK), ..default() }, RenderTarget::Image(handle.into()), Msaa::Off));
+        let pack = app.world().resource::<AssetServer>().load(RINGO_PACK);
+        let player = app.world_mut().spawn((SsPlayer { pack, animation: "walk".into(), transition_ms: 600_000.0 }, SsPlayback { animation_section: section, ..default() })).id();
+        app.finish();
+        app.cleanup();
+        pump(&mut app);
+        app.world_mut().write_message(SsTrackCommand { entity: player, command: TrackCommand::SetSync { track: 0, sync: TrackSync::Start } });
+        app.update();
+        // Held, so the frames below do not depend on how long an update took.
+        app.world_mut().entity_mut(player).get_mut::<SsPlayback>().unwrap().playing = false;
+        app.world_mut().write_message(SsSeek { entity: player, frame: 15.0 });
+        for _ in 0..3 {
+            app.update();
+        }
+        app.world_mut().entity_mut(player).get_mut::<SsPlayer>().unwrap().animation = "run".into();
+        for _ in 0..3 {
+            app.update();
+        }
+        let state = app.world().entity(player).get::<SsPlaybackState>().unwrap();
+        match section {
+            None => assert!(state.frame_no > 3.0, "the phase was lost: run starts at {}", state.frame_no),
+            Some((start, _)) => assert_eq!(state.frame_no, start as f32, "the section is the incoming animation's too"),
+        }
+    }
+}

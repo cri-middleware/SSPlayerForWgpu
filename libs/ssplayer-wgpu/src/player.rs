@@ -760,8 +760,8 @@ pub struct SSPlayer {
     /// live on its context, and this player builds a new one for its first
     /// animation and whenever the pack behind it changes. Holding them here is
     /// what makes the settings hold from before the first animation and across a
-    /// pack change. Only the setters below write them, so the
-    /// copy cannot drift from the context it was handed to.
+    /// pack change. Only the setters below write them, the per-track ones for
+    /// track 0 among them, so the copy cannot drift from the context it was handed to.
     transport: HostTransport,
     /// Whether the *display* frame keeps its fraction (see
     /// [`SSPlayer::set_sub_frame_enabled`]). The playhead is an `f32` either way.
@@ -913,6 +913,54 @@ impl SSPlayer {
             pending_forgets: Vec::new(),
             walk: Walk::default(),
             rebuild: true,
+        }
+    }
+
+    /// An empty player with this one's settings, to stand in its place while it is
+    /// away loading: the settings read back from it, and what is set on it goes
+    /// to the loaded player with [`SSPlayer::take_settings`].
+    #[cfg(any(feature = "web", test))]
+    pub(crate) fn stand_in(&self) -> Self {
+        Self {
+            transform: self.transform,
+            order: self.order,
+            visible: self.visible,
+            culled: self.culled,
+            alpha: self.alpha,
+            crowd: self.crowd.clone(),
+            tint: self.tint,
+            loop_count: self.loop_count,
+            transport: self.transport,
+            sub_frame: self.sub_frame,
+            ..Self::new()
+        }
+    }
+
+    /// Take over the settings of a [`SSPlayer::stand_in`].
+    #[cfg(any(feature = "web", test))]
+    pub(crate) fn take_settings(&mut self, stand_in: Self) {
+        self.transform = stand_in.transform;
+        self.order = stand_in.order;
+        self.visible = stand_in.visible;
+        self.culled = stand_in.culled;
+        self.alpha = stand_in.alpha;
+        self.crowd = stand_in.crowd;
+        self.tint = stand_in.tint;
+        self.sub_frame = stand_in.sub_frame;
+        self.rebuild = true;
+        // Only what changed: writing a loop count re-arms it, and a direction
+        // starts a ping-pong's round trip over.
+        if let Some(count) = stand_in.loop_count
+            && self.loop_count != Some(count)
+        {
+            self.set_loop_count(count);
+        }
+        let (now, t) = (self.transport, stand_in.transport);
+        self.set_speed_scale(t.speed_scale);
+        self.set_frame_rate(t.frame_rate);
+        self.set_frame_skip_enabled(t.frame_skip);
+        if (now.direction, now.style) != (t.direction, t.style) {
+            self.set_playback_direction(t.direction, t.style);
         }
     }
 
@@ -1803,7 +1851,11 @@ impl SSPlayer {
     /// 0's is [`SSPlayer::set_speed_scale`].
     pub fn set_track_speed(&mut self, track: u32, speed: f32) -> Result<(), SSRuntimeError> {
         let root = self.root_posed()?;
-        root.context.set_track_speed(track, speed)
+        root.context.set_track_speed(track, speed)?;
+        if track == 0 {
+            self.transport.speed_scale = speed;
+        }
+        Ok(())
     }
 
     // A track's playback settings are the track's, not its animation's: they
@@ -1822,7 +1874,11 @@ impl SSPlayer {
     /// [`SSPlayer::set_frame_rate`] for one track.
     pub fn set_track_frame_rate(&mut self, track: u32, fps: i32) -> Result<(), SSRuntimeError> {
         let root = self.root_posed()?;
-        root.context.set_track_frame_rate(track, fps)
+        root.context.set_track_frame_rate(track, fps)?;
+        if track == 0 {
+            self.transport.frame_rate = fps;
+        }
+        Ok(())
     }
 
     /// The rate the track's animation plays at: the override, or the authored
@@ -1834,7 +1890,11 @@ impl SSPlayer {
     /// [`SSPlayer::set_frame_skip_enabled`] for one track.
     pub fn set_track_frame_skip_enabled(&mut self, track: u32, skip: bool) -> Result<(), SSRuntimeError> {
         let root = self.root_posed()?;
-        root.context.set_track_skip_frames(track, skip)
+        root.context.set_track_skip_frames(track, skip)?;
+        if track == 0 {
+            self.transport.frame_skip = skip;
+        }
+        Ok(())
     }
 
     /// Whether `track` skips frames to keep time, or `None` when there is no such track.
@@ -1845,7 +1905,11 @@ impl SSPlayer {
     /// [`SSPlayer::set_playback_direction`] for one track.
     pub fn set_track_playback_direction(&mut self, track: u32, direction: PlaybackDirection, style: PlaybackStyle) -> Result<(), SSRuntimeError> {
         let root = self.root_posed()?;
-        root.context.set_track_playback_direction(track, direction.into(), style.into())
+        root.context.set_track_playback_direction(track, direction.into(), style.into())?;
+        if track == 0 {
+            (self.transport.direction, self.transport.style) = (direction, style);
+        }
+        Ok(())
     }
 
     /// Which way `track`'s playhead walks, or `None` when there is no such track.
@@ -3283,16 +3347,16 @@ fn step_slots(node: &mut PlaybackNode, frame_no: f32, delta_secs: f32, node_loop
         // loop count, and the frame it starts on — but does not start it: play()
         // does, so independent playback actually advances.
         if r.transitioned {
-            child.node.context.play();
+            // On the frame the slot put it on: play() alone would head a synced
+            // child back to its section start, and what its own slots play is
+            // looked up at its playhead.
+            child.node.context.play_with_start_frame(r.child_frame_no);
             // The child starts over from its section head, so its own slots start
             // over too. Left armed, the grandchildren and effects it keyed in its
             // last run would read their first key as one they already started and
             // carry on from where they were instead of starting with the child.
             reset_slots(&mut child.node);
         }
-        // The slot's frame, the transition tick included. Reading the controller
-        // back after that play() would put a synced child at its section start for
-        // one tick instead of where the parent has it.
         // Raw, never rounded: rounding here would truncate sub-frame progress on
         // every tick and freeze the child when a tick is worth less than a frame.
         child.frame_no = r.child_frame_no;
@@ -3993,6 +4057,42 @@ fn decode_and_register(_: &mut SSRenderer, _: &wgpu::Device, _: &wgpu::Queue, _:
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The web face lifts the player out of its slot while a load awaits and
+    /// leaves this stand-in, so a page can go on reading and setting.
+    #[test]
+    fn a_stand_in_answers_for_the_player_and_hands_back_what_was_set() {
+        let mut player = SSPlayer::new();
+        player.set_speed_scale(0.5);
+        player.set_loop_count(3);
+        player.set_transform(1.0, 2.0, 3.0, 4.0, 0.0);
+        player.set_order(7);
+        player.set_crowd(&[CrowdMember::default()]);
+
+        let mut stand_in = player.stand_in();
+        assert_eq!((stand_in.speed_scale(), stand_in.loop_count(), stand_in.order(), stand_in.crowd().len()), (0.5, 3, 7, 1));
+        stand_in.set_speed_scale(2.0);
+        stand_in.set_loop_count(1);
+        stand_in.set_frame_rate(12);
+        stand_in.set_playback_direction(PlaybackDirection::Backward, PlaybackStyle::PingPong);
+        stand_in.set_alpha(0.25);
+        stand_in.set_tint(0x112233);
+        stand_in.set_visible(false);
+        stand_in.set_sub_frame_enabled(false);
+        stand_in.set_crowd(&[]);
+
+        // The load has brought its pack, and even an animation.
+        let bytes = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets/overall/Effect.ssab")).expect("the fixture did not load; run scripts/deploy-examples.sh");
+        player.load_ssab("Effect", &bytes).unwrap();
+        player.set_animation("anime_1").unwrap();
+        player.take_settings(stand_in);
+
+        assert_eq!((player.speed_scale(), player.loop_count(), player.frame_rate()), (2.0, 1, 12));
+        assert_eq!((player.playback_direction(), player.playback_style()), (PlaybackDirection::Backward, PlaybackStyle::PingPong));
+        assert_eq!((player.alpha(), player.tint(), player.is_visible(), player.sub_frame_enabled(), player.order()), (0.25, 0x112233, false, false, 7));
+        assert!(player.crowd().is_empty());
+        assert_eq!(player.current_animation(), Some("anime_1"));
+    }
 
     /// Any other seed draws particles of its own from a pack the other players
     /// agree on, and nothing else in the suite would notice.
