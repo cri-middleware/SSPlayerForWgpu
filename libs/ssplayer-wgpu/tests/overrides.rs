@@ -163,6 +163,15 @@ fn set_animation_clears_all_but_permanent() {
 
 // --- Part read-outs -------------------------------------------------------
 
+/// A setup empties the runtime's matrices, and every part read as the origin
+/// until the next update.
+#[test]
+fn part_transform_is_the_new_animations_at_once() {
+    let player = loaded(); // set up, and not updated
+    let placed = (0..player.part_count() as u32).filter_map(|p| player.part_transform_by_index(p)).filter(|m| m[4] != 0.0 || m[5] != 0.0).count();
+    assert!(placed > 0, "every part is at the origin");
+}
+
 #[test]
 fn part_transform_is_bounds_checked_and_frame_shaped() {
     let player = loaded();

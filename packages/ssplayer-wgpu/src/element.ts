@@ -287,16 +287,19 @@ export class SsPlayerWebGPUElement extends ElementBase {
   private _dispatchFrame(): void {
     const player = this.player;
     if (!player) return;
+    // Read before any listener runs: one that sets up an animation clears them.
+    const started = player.justStarted();
+    const events = player.events();
+    const looped = player.justLooped();
+    const finished = player.justFinished();
     // A listener may remove the element, which destroys the player: stop there.
-    if (player.justStarted()) this._emit('animationstarted');
+    if (started) this._emit('animationstarted');
     if (this.player !== player) return;
-    for (const event of player.events()) {
+    for (const event of events) {
       this._emit(String(event.kind).toLowerCase(), event);
       if (this.player !== player) return;
     }
-    // Read together: a listener that plays again takes the finish back.
-    const finished = player.justFinished();
-    if (player.justLooped()) this._emit('animationlooped');
+    if (looped) this._emit('animationlooped');
     if (this.player !== player) return;
     if (finished) this._emit('animationfinished');
   }

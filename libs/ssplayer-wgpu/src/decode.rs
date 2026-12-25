@@ -58,8 +58,20 @@ pub(crate) fn decode_all(encoded: &[&[u8]], premultiplied: bool) -> Vec<Option<D
     out
 }
 
+/// `image::load_from_memory`, and TGA, which has no signature it could know the
+/// format by.
+pub(crate) fn decode_image(encoded: &[u8]) -> image::ImageResult<image::DynamicImage> {
+    image::load_from_memory(encoded).or_else(|error| {
+        // What the first one found and could not read is not a TGA.
+        if image::guess_format(encoded).is_ok() {
+            return Err(error);
+        }
+        image::load_from_memory_with_format(encoded, image::ImageFormat::Tga).map_err(|_| error)
+    })
+}
+
 fn decode_one(encoded: &[u8], premultiplied: bool) -> Option<Decoded> {
-    let decoded = image::load_from_memory(encoded).ok()?;
+    let decoded = decode_image(encoded).ok()?;
     let rgba = decoded.to_rgba8();
     let (width, height) = rgba.dimensions();
     let mut rgba = rgba.into_raw();
@@ -113,6 +125,18 @@ mod tests {
         assert!(out[0].is_some() && out[2].is_some() && out[3].is_some());
         assert!(out[1].is_none() && out[4].is_none(), "an unreadable image must not shift the ones after it");
         assert_eq!(out[0].as_ref().unwrap().rgba, [255, 0, 0, 255, 255, 255, 255, 128]);
+    }
+
+    #[test]
+    fn a_tga_is_read_though_nothing_in_it_says_what_it_is() {
+        // Uncompressed 32-bit, top-left origin: blue-green-red-alpha.
+        let mut tga = vec![0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 1, 0, 32, 0x28];
+        tga.extend([0, 0, 255, 255, 255, 255, 255, 128]);
+        assert!(image::guess_format(&tga).is_err(), "fixture sanity");
+        let png = png_2x1();
+        let out = decode_all(&[&tga, &png, &png[..20]], false);
+        assert_eq!(out[0].as_ref().unwrap().rgba, out[1].as_ref().unwrap().rgba);
+        assert!(out[2].is_none(), "a broken PNG is not tried as one");
     }
 
     #[test]

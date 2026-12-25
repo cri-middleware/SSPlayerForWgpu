@@ -176,7 +176,7 @@ impl NativeHost {
     /// ImageIO / WIC / libpng along just to show a reference-mode `.ssab`. The
     /// host still does the reading: nothing here opens a file.
     pub fn upload_texture_encoded(&mut self, hash: u32, encoded: &[u8]) -> Result<(), String> {
-        let image = image::load_from_memory(encoded).map_err(|e| format!("decode image: {e}"))?;
+        let image = crate::decode::decode_image(encoded).map_err(|e| format!("decode image: {e}"))?;
         let rgba = image.to_rgba8();
         let (width, height) = rgba.dimensions();
         if let Some(why) = self.texture_extent_error(width, height) {
