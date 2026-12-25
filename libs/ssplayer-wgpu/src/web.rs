@@ -86,7 +86,8 @@ fn gone(what: &str) -> JsValue {
 /// mode would make every element an opaque box.
 const PAGE_ALPHA_MODE: wgpu::CompositeAlphaMode = wgpu::CompositeAlphaMode::PreMultiplied;
 
-/// Decode encoded image bytes (PNG) with **the browser's** decoder.
+/// Decode encoded image bytes with **the browser's** decoder, and a format it does
+/// not read (TGA) with the player's, where the build has it.
 ///
 /// `createImageBitmap` decodes off the main thread and premultiplies on the way,
 /// which is why the web face ships no decoder of its own: `image` would cost wasm
@@ -103,6 +104,16 @@ async fn decode_image(bytes: &[u8]) -> Result<web_sys::ImageBitmap, JsValue> {
     let options = web_sys::ImageBitmapOptions::new();
     options.set_premultiply_alpha(web_sys::PremultiplyAlpha::Premultiply);
     let promise = window.create_image_bitmap_with_blob_and_image_bitmap_options(&blob, &options)?;
+    #[cfg(feature = "embedded")]
+    let promise = match wasm_bindgen_futures::JsFuture::from(promise.clone()).await {
+        Ok(_) => promise,
+        Err(error) => {
+            let Ok(image) = crate::decode::decode_image(bytes) else { return Err(error) };
+            let rgba = image.to_rgba8();
+            let data = web_sys::ImageData::new_with_u8_clamped_array_and_sh(wasm_bindgen::Clamped(rgba.as_raw()), rgba.width(), rgba.height())?;
+            window.create_image_bitmap_with_image_data_and_image_bitmap_options(&data, &options)?
+        }
+    };
 
     wasm_bindgen_futures::JsFuture::from(promise).await?.dyn_into::<web_sys::ImageBitmap>().map_err(|_| js_error("createImageBitmap did not return an ImageBitmap"))
 }
