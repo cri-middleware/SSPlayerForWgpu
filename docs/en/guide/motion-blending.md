@@ -69,7 +69,8 @@ setup pose.
 
 ## Fading, rather than cutting
 
-Both fades are advanced by the scene's `update` — you start one and keep drawing.
+Both fades are advanced by the scene's `update` while the character plays — you start one and
+keep drawing. Before `play`, after `stop` and while paused, a fade stands still.
 
 ```rust
 // Swap what a track is playing, over 400 ms, starting from wherever it is now.

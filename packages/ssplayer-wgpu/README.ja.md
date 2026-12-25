@@ -17,7 +17,7 @@ English version: [README.md](./README.md)
 npm i @spritestudio/ssplayer-wgpu
 ```
 
-WebGPU 対応ブラウザ（Chrome / Edge 113+、Safari 26+、対応プラットフォームの Firefox 141+）が必要です。非対応環境では `sharedContext()` が読めるエラーで reject するので、`catch` して静止画や [WebGL 版プレイヤー](https://www.npmjs.com/package/@spritestudio/ssplayer-webgl)へフォールバックできます。ESM 専用・ランタイム依存ゼロで、バンドラなら wasm を設定なしで拾います。バンドラを使わない場合は [wasm の読み込み](https://cri-middleware.github.io/SSPlayerForWgpu/ja/start/web/#wasm-の読み込み)を参照してください。
+WebGPU 対応ブラウザ（Chrome / Edge 113+、Safari 26+、対応プラットフォームの Firefox 141+）が必要です。非対応環境では `sharedContext()` が読めるエラーで reject するので、`catch` して静止画や [WebGL 版プレイヤー](https://www.npmjs.com/package/@spritestudio/ssplayer-webgl)へフォールバックできます。ESM 専用・ランタイム依存ゼロで、バンドラなら wasm を設定なしで拾います。バンドラを使わない場合は [wasm の読み込み](https://cri-middleware.github.io/SSPlayerForWgpu/ja/start/web/#loading-the-wasm)を参照してください。
 
 ## 最初の 1 体
 

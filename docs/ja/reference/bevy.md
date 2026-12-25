@@ -147,9 +147,12 @@ spawn すれば他の 4 つが既定値で付きます。
 `SsTrackCommand { entity, command }` は、キャラクターのトラックスタックに対する操作を 1 つ行います。`command` は `TrackCommand` で、各値は `SSPlayer` の同名の呼び出しに対応します（`SetAnimation`・`Crossfade`・`FadeTrack`・`CancelFade`・`Clear`・`SetAlpha`・`SetBlend`（`TrackBlend::Mix` か `Additive`）・`SetSync`（`TrackSync::Free` か `Start`）・`SetFrame`・`SetSpeed`・`SetFrameRate`・`SetFrameSkipEnabled`・`SetPlaybackDirection`・`SetLoopCount`・`SetOutgoingEventThreshold`・`AddSource`・`SetSourceWeight`・`SetSourceFrame`・`SetSourceEventThreshold`）。`SetAnimation` と `Crossfade` は、トラック 0 では拒否されます（トラック 0 は `SsPlayer::animation` が設定します）。`SetSpeed`・`SetFrameRate`・`SetFrameSkipEnabled`・`SetPlaybackDirection`・`SetLoopCount` も、トラック 0 では拒否されます（トラック 0 の再生設定とループ回数は `SsPlayback` で設定します）。上の 3 つと違い、**送ったものはすべて、送った順に反映されます**。パックの読み込み前に送ったものは、アニメーションの準備ができてから反映されます。拒否された操作はログに出ます。結果は [`SsTrackState`](#sstrackstate) に戻り、`AddSource` で載せたソースのハンドルもそこで分かります。
 
 ```rust
-fn run(mut tracks: MessageWriter<SsTrackCommand>, character: Single<(Entity, &mut SsPlayer)>) {
-    let (entity, mut player) = character.into_inner();
-    tracks.write(SsTrackCommand { entity, command: TrackCommand::SetSync { track: 0, sync: TrackSync::Start } });
+fn keep_in_step(mut tracks: MessageWriter<SsTrackCommand>, character: Single<Entity, Added<SsPlayer>>) {
+    // 切り替えより前に送る。同じフレームに送ると、クロスフェードが始まった後に反映される。
+    tracks.write(SsTrackCommand { entity: *character, command: TrackCommand::SetSync { track: 0, sync: TrackSync::Start } });
+}
+
+fn run(mut player: Single<&mut SsPlayer>) {
     // トラック 0 はコンポーネントでクロスフェードする。
     player.transition_ms = 300.0;
     player.animation = "run".into();

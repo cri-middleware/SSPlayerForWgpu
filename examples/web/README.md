@@ -13,7 +13,7 @@ are the ones an `npm i` gets, not a second copy that can drift.
 ## Prerequisites
 
 - `rustup target add wasm32-unknown-unknown`
-- [`wasm-pack`](https://rustwasm.github.io/wasm-pack/)
+- [`wasm-pack`](https://wasm-bindgen.github.io/wasm-pack/)
 - `pnpm` (`corepack enable`) — the package's js layer is TypeScript, built by tsdown
 - A WebGPU-capable browser (Chrome / Edge 113+, Safari 26+, or Firefox 141+, on a supported platform)
 
