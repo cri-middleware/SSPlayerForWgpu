@@ -2402,8 +2402,8 @@ impl SSPlayer {
     /// still builds its frame every update, so this keeps following the
     /// animation; a [culled](SSPlayer::set_culled) one, like a tick whose frame
     /// could not be built, leaves the last frame in place, as
-    /// [`SSPlayer::part_transform`] does. `Some(false)` until the first update
-    /// has built a frame.
+    /// [`SSPlayer::part_transform`] does. `Some(false)` until a frame has
+    /// been built, which setting an animation does.
     ///
     /// [`SSScene::update`]: crate::SSScene::update
     pub fn is_part_hidden(&self, part: &str) -> Option<bool> {
