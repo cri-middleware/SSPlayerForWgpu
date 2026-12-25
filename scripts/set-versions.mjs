@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Set the version of one or more packages -- the decision a release makes by hand.
 //
-//   node scripts/set-versions.mjs ssplayer-wgpu@7.0.0-beta.2
+//   node scripts/set-versions.mjs ssplayer-wgpu@7.0.1
 //
 // Each argument is <package>@<version>. A package's version is written in more
 // than one file, and this changes that one field in each of them:
@@ -180,7 +180,7 @@ function compare(a, b) {
 
 const args = process.argv.slice(2);
 if (args.length === 0) {
-  console.error(`${APP}: name at least one <package>@<version>, e.g. ssplayer-wgpu@7.0.0-beta.2`);
+  console.error(`${APP}: name at least one <package>@<version>, e.g. ssplayer-wgpu@7.0.1`);
   process.exit(2);
 }
 
