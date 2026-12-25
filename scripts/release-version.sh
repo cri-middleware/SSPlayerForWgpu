@@ -2,7 +2,7 @@
 #
 # Print the player's version -- what a release is tagged as.
 #
-#   scripts/release-version.sh                   # 7.0.0-beta.1
+#   scripts/release-version.sh                   # 7.0.0
 #   ssplayer-wgpu-v$(scripts/release-version.sh) # the git tag
 #
 # It is `[workspace.package] version` in Cargo.toml, which

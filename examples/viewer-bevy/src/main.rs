@@ -180,7 +180,11 @@ fn main() {
     App::new()
         // A dropped `.ssab` can be anywhere on disk, outside the asset root; a
         // development viewer allows that, which a shipped app should not.
-        .add_plugins(DefaultPlugins.set(WindowPlugin { primary_window: Some(Window { title: "SpriteStudio in Bevy — viewer".into(), ..default() }), ..default() }).set(AssetPlugin { file_path: ASSET_ROOT.to_string(), unapproved_path_mode: UnapprovedPathMode::Allow, ..default() }))
+        .add_plugins(DefaultPlugins.set(WindowPlugin { primary_window: Some(Window { title: "SpriteStudio in Bevy — viewer".into(), ..default() }), ..default() }).set(AssetPlugin {
+            file_path: ASSET_ROOT.to_string(),
+            unapproved_path_mode: UnapprovedPathMode::Allow,
+            ..default()
+        }))
         .add_plugins(SsPlayerPlugin)
         .add_systems(Startup, setup)
         // Chained: input mutates the cast, drop grows the catalogue, layout reads
