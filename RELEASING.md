@@ -4,11 +4,11 @@ Maintainers only. Contributors do not run any of this — see [CONTRIBUTING.md](
 
 ## Cutting a release
 
-Anyone with the Write role on this repository can cut a release: it is one run of the **Release** workflow on `main`, so nothing depends on whose machine starts it. You need `git` and `gh` 2.87 or later (run `gh auth login` once), for steps 2 and 3, the toolchain [CONTRIBUTING.md](./CONTRIBUTING.md) sets up, and for step 7, `npm` signed in to an account that can publish to the `@spritestudio` scope. The repository needs GitHub Pages enabled with GitHub Actions as its source, and a `*-v*` tag rule on its `github-pages` environment, or publishing a Release deploys nothing; both are settings a repository admin makes. The package on npm needs a trusted publisher for this repository's `release.yml`, allowed to stage. npm sets one up only for a package it already has, so the package's first version goes out by hand (step 7). Each crate on crates.io needs `release.yml` as its Trusted Publisher too (step 9). The macOS library is signed with the organisation's Developer ID and notarized, so the repository needs the six organisation secrets the sibling repositories sign with: `APPLE_DEV_ID_APP_CERT`, `APPLE_DEV_ID_APP_CERT_PASS`, `APPLE_DEV_ID_APP_NAME`, `ASC_API_KEY_PASS`, `ASC_API_KEY_ID` and `ASC_API_ISSUER_ID`. Without them a release stops before it builds. The commands are bash: in zsh, run `setopt interactive_comments` first, so that the `#` comments are not taken as arguments; on Windows, use Git Bash.
+Anyone with the Write role on this repository can cut a release: it is one run of the **Release** workflow on `main`, so nothing depends on whose machine starts it. You need `git` and `gh` 2.87 or later (run `gh auth login` once), for steps 2 and 3, the toolchain [CONTRIBUTING.md](./CONTRIBUTING.md) sets up, and for step 7, `npm` signed in to an account that can publish to the `@spritestudio` scope. The repository needs GitHub Pages enabled with GitHub Actions as its source, and a `*-v*` tag rule on its `github-pages` environment, or publishing a Release deploys nothing; both are settings a repository admin makes. The package on npm needs a trusted publisher for this repository's `release.yml`, allowed to stage. Each crate on crates.io needs `release.yml` as its Trusted Publisher too (step 9). The macOS library is signed with the organisation's Developer ID and notarized, so the repository needs the six organisation secrets the sibling repositories sign with: `APPLE_DEV_ID_APP_CERT`, `APPLE_DEV_ID_APP_CERT_PASS`, `APPLE_DEV_ID_APP_NAME`, `ASC_API_KEY_PASS`, `ASC_API_KEY_ID` and `ASC_API_ISSUER_ID`. Without them a release stops before it builds. The commands are bash: in zsh, run `setopt interactive_comments` first, so that the `#` comments are not taken as arguments; on Windows, use Git Bash.
 
 This releases the player — the `ssplayer-wgpu` crate, its C face and the npm package `@spritestudio/ssplayer-wgpu` — as zips, the package's tarball and the [preview shell](./PREVIEW.md) on a GitHub Release, that tarball on npm, and the crate on crates.io. The packages here are versioned independently, and a release names the version it sets, as `<package>@<version>`; the Bevy adapter `ssplayer-bevy` has a version of its own and is released on its own, under [Releasing the Bevy adapter](#releasing-the-bevy-adapter). The player's version is `[workspace.package] version` in `Cargo.toml`, which `ssplayer-wgpu` and `ssplayer-wgpu-ffi` inherit, with the copy npm needs in `packages/ssplayer-wgpu/package.json` and the one a crate depending on it publishes with in the `ssplayer-wgpu` entry of `[workspace.dependencies]`. `scripts/set-versions.mjs` writes all of them, and turns the `## [Unreleased]` notes in `libs/ssplayer-wgpu/CHANGELOG.md` into that version's section; `scripts/release-version.sh` prints the version and refuses while the copies disagree. What each version gained is written in that changelog and nowhere else: a Release carries the zips, the tarball, the preview shell and a link to it. A contributor's pull request carries no version and no changelog entry — both are written here. There is no release branch: what `main` holds is what goes out, so `main` holds only what can ship.
 
-Every block runs as written in a new shell: it works out what it needs from git and GitHub. One value is set by hand, written as a placeholder to fill in: `<version>`, the version from step 1, as in `7.0.0-beta.2`, in steps 4 and 5 and their retry under [Undoing a release](#undoing-a-release). The block that assembles a run's artifacts takes the run as `<run-id>` the same way, and a block that acts on a staged version takes it as `<stage-id>`. Left as it is, a placeholder stops its line with a syntax error.
+Every block runs as written in a new shell: it works out what it needs from git and GitHub. One value is set by hand, written as a placeholder to fill in: `<version>`, the version from step 1, as in `7.0.1`, in steps 4 and 5 and their retry under [Undoing a release](#undoing-a-release). The block that assembles a run's artifacts takes the run as `<run-id>` the same way, and a block that acts on a staged version takes it as `<stage-id>`. Left as it is, a placeholder stops its line with a syntax error.
 
 An agent can run every block. A person sorts the scan's summary in step 4 and decides three steps: the merge in step 2, which puts the notes on `main`, and steps 8 and 9, which publish the Release and the crate for good. Step 7, which asks for a 2FA code, is a person's too.
 
@@ -86,21 +86,9 @@ git switch main && git pull --ff-only &&
 
 ### 5. Run the release
 
-Run the block that fits. npm cannot stage a package it does not have yet, so a run that releases the package's first version adds `-f publish_npm=false`, and step 7 publishes it by hand.
-
-Once npm has the package:
-
 ```bash
 VERSION=<version>                                 # the version from step 1
 RUN=$(gh workflow run release.yml --ref main -f versions="ssplayer-wgpu@${VERSION:?}" | sed 's|.*/||')
-gh run watch "${RUN:?}" --exit-status
-```
-
-For the package's first version:
-
-```bash
-VERSION=<version>                                 # the version from step 1
-RUN=$(gh workflow run release.yml --ref main -f versions="ssplayer-wgpu@${VERSION:?}" -f publish_npm=false | sed 's|.*/||')
 gh run watch "${RUN:?}" --exit-status
 ```
 
@@ -114,7 +102,7 @@ gh release list --json tagName,isDraft -q '.[] | select(.isDraft) | .tagName'   
 
 ### 6. Check the draft
 
-Nothing on the draft needs writing, and `scripts/release-channel.sh` has already marked it: a pre-release when a full release is already tagged, ready to become Latest otherwise. Check the attachments: `ssplayer-wgpu-windows-x86_64.zip`, `ssplayer-wgpu-macos-universal.zip`, `spritestudio-ssplayer-wgpu-<version>.tgz`, `ssplayer-preview.html` and `SHA256SUMS`. The macOS zip holds `lib/libssplayer_wgpu.dylib` beside the static library, and the run has already checked its signature and its ticket with Apple; on a Mac, `spctl --assess --type open --context context:primary-signature --verbose=2` on it answers `source=Notarized Developer ID`, which is what Gatekeeper decides on a user's Mac. Look at them before anything on npm is approved: until then, a fault is undone by deleting the draft and rejecting what was staged (see [Undoing a release](#undoing-a-release)), and after it, only a new version fixes it. The block lists the attachments, then what the tarball holds — what npm is given.
+Nothing on the draft needs writing, and `scripts/release-channel.sh` has already marked it: a pre-release if its version is a prerelease, ready to become Latest if it is a full release. Check the attachments: `ssplayer-wgpu-windows-x86_64.zip`, `ssplayer-wgpu-macos-universal.zip`, `spritestudio-ssplayer-wgpu-<version>.tgz`, `ssplayer-preview.html` and `SHA256SUMS`. The macOS zip holds `lib/libssplayer_wgpu.dylib` beside the static library, and the run has already checked its signature and its ticket with Apple; on a Mac, `spctl --assess --type open --context context:primary-signature --verbose=2` on it answers `source=Notarized Developer ID`, which is what Gatekeeper decides on a user's Mac. Look at them before anything on npm is approved: until then, a fault is undone by deleting the draft and rejecting what was staged (see [Undoing a release](#undoing-a-release)), and after it, only a new version fixes it. The block lists the attachments, then what the tarball holds — what npm is given.
 
 ```bash
 tag=$(gh release list --json tagName,isDraft -q '[.[] | select(.isDraft) | .tagName | select(startswith("ssplayer-wgpu-v"))][0] // empty')
@@ -133,7 +121,7 @@ npm stage list @spritestudio/ssplayer-wgpu        # each staged version, with it
 npm stage approve <stage-id>
 ```
 
-A version the run did not stage — every run with `publish_npm=false`, and any after a failed **Stage on npm** — is published by hand instead, from the very tarball on the draft. `scripts/npm-dist-tag.sh` picks the dist-tag: `latest` for a full release, and for a prerelease while the package's `latest` is not yet a full release; the prerelease's word (`beta`, `rc`) after that.
+A version the run did not stage — every run with `publish_npm=false`, and any after a failed **Stage on npm** — is published by hand instead, from the very tarball on the draft. `scripts/npm-dist-tag.sh` picks the dist-tag: `latest` for a full release, and the prerelease's word (`beta`, `rc`) for a prerelease.
 
 ```bash
 tag=$(gh release list --json tagName,isDraft -q '[.[] | select(.isDraft) | .tagName | select(startswith("ssplayer-wgpu-v"))][0] // empty')
@@ -189,7 +177,7 @@ read -rs CARGO_REGISTRY_TOKEN && export CARGO_REGISTRY_TOKEN="${CARGO_REGISTRY_T
 
 ## Releasing the Bevy adapter
 
-`ssplayer-bevy` is released as a crate on crates.io and nothing more: it has no zip, no npm package and no GitHub Release, so `release.yml` refuses it in `versions` and only publishes the crate, from its tag. Its version is `version` in `libs/ssplayer-bevy/Cargo.toml`, apart from the player's, and its notes are in `libs/ssplayer-bevy/CHANGELOG.md`. A release is a pull request that sets the version, an `ssplayer-bevy-v<version>` tag on the commit that merges it, and the crate published from that tag. On crates.io the adapter depends on the version the `ssplayer-wgpu` entry of `[workspace.dependencies]` names, and cargo builds it against that version before uploading, so when the adapter needs what a newer player has, release the player first, through step 9. The blocks that take `<version>` take the adapter's version, as in `7.0.0-beta.2`. An agent can run every block; the merge in step 2 and the publish in step 4 are a person's, as steps 2 and 9 of the player's release are.
+`ssplayer-bevy` is released as a crate on crates.io and nothing more: it has no zip, no npm package and no GitHub Release, so `release.yml` refuses it in `versions` and only publishes the crate, from its tag. Its version is `version` in `libs/ssplayer-bevy/Cargo.toml`, apart from the player's, and its notes are in `libs/ssplayer-bevy/CHANGELOG.md`. A release is a pull request that sets the version, an `ssplayer-bevy-v<version>` tag on the commit that merges it, and the crate published from that tag. On crates.io the adapter depends on the version the `ssplayer-wgpu` entry of `[workspace.dependencies]` names, and cargo builds it against that version before uploading, so when the adapter needs what a newer player has, release the player first, through step 9. The blocks that take `<version>` take the adapter's version, as in `7.0.1`. An agent can run every block; the merge in step 2 and the publish in step 4 are a person's, as steps 2 and 9 of the player's release are.
 
 1. **Set the version.** The first block makes the branch. Write what the adapter gained under `## [Unreleased]` in `libs/ssplayer-bevy/CHANGELOG.md`, then run the second, which sets the version in the manifest and in `Cargo.lock`, dates the notes, and opens the pull request. `set-versions.mjs` refuses a version lower than the current one, and a changelog with nothing under `## [Unreleased]`.
 
@@ -317,11 +305,11 @@ git checkout "${TAG:?}" &&
 
 ## リリースの手順
 
-このリポジトリの Write ロールを持つ人なら誰でもリリースできます。リリースは `main` での **Release** ワークフローの実行 1 回なので、誰の手元から始めても結果は変わりません。必要なのは `git` と `gh` 2.87 以降（最初に一度 `gh auth login`）、手順 2・3 のための、[CONTRIBUTING.md](./CONTRIBUTING.md) が用意するツールチェーン、手順 7 のための `npm`（`@spritestudio` scope に publish できるアカウントでログインしておきます）です。リポジトリ側では、GitHub Pages を有効にしてソースを GitHub Actions にし、`github-pages` environment に `*-v*` のタグのルールを足しておく必要があります。どちらかが欠けると、Release を公開しても何もデプロイされません。どちらもリポジトリの admin が行う設定です。npm 側では、パッケージに、このリポジトリの `release.yml` を trusted publisher として登録し、stage を許可しておきます。npm はすでにあるパッケージにしか trusted publisher を設定できないので、パッケージの最初のバージョンは手作業で出します（手順 7）。crates.io の各クレートにも、`release.yml` を Trusted Publisher として登録しておきます（手順 9）。macOS のライブラリは組織の Developer ID で署名して公証するので、リポジトリには、姉妹リポジトリが署名に使う組織の secret 6 つ（`APPLE_DEV_ID_APP_CERT`・`APPLE_DEV_ID_APP_CERT_PASS`・`APPLE_DEV_ID_APP_NAME`・`ASC_API_KEY_PASS`・`ASC_API_KEY_ID`・`ASC_API_ISSUER_ID`）が要ります。無ければリリースはビルドの前に止まります。コマンドは bash です。zsh では、`#` のコメントが引数として渡されないよう、先に `setopt interactive_comments` を実行します。Windows では Git Bash を使います。
+このリポジトリの Write ロールを持つ人なら誰でもリリースできます。リリースは `main` での **Release** ワークフローの実行 1 回なので、誰の手元から始めても結果は変わりません。必要なのは `git` と `gh` 2.87 以降（最初に一度 `gh auth login`）、手順 2・3 のための、[CONTRIBUTING.md](./CONTRIBUTING.md) が用意するツールチェーン、手順 7 のための `npm`（`@spritestudio` scope に publish できるアカウントでログインしておきます）です。リポジトリ側では、GitHub Pages を有効にしてソースを GitHub Actions にし、`github-pages` environment に `*-v*` のタグのルールを足しておく必要があります。どちらかが欠けると、Release を公開しても何もデプロイされません。どちらもリポジトリの admin が行う設定です。npm 側では、パッケージに、このリポジトリの `release.yml` を trusted publisher として登録し、stage を許可しておきます。crates.io の各クレートにも、`release.yml` を Trusted Publisher として登録しておきます（手順 9）。macOS のライブラリは組織の Developer ID で署名して公証するので、リポジトリには、姉妹リポジトリが署名に使う組織の secret 6 つ（`APPLE_DEV_ID_APP_CERT`・`APPLE_DEV_ID_APP_CERT_PASS`・`APPLE_DEV_ID_APP_NAME`・`ASC_API_KEY_PASS`・`ASC_API_KEY_ID`・`ASC_API_ISSUER_ID`）が要ります。無ければリリースはビルドの前に止まります。コマンドは bash です。zsh では、`#` のコメントが引数として渡されないよう、先に `setopt interactive_comments` を実行します。Windows では Git Bash を使います。
 
 ここでリリースするのは Player 本体 — `ssplayer-wgpu` クレート、その C フェイス、npm パッケージ `@spritestudio/ssplayer-wgpu` — で、GitHub Release の zip とパッケージの tarball、[プレビューのシェル](./PREVIEW.md)として出し、その tarball を npm に、クレートを crates.io にも出します。このリポジトリのパッケージは独立にバージョンを持ち、リリースは設定するバージョンを `<package>@<version>` で指定します。Bevy アダプタ `ssplayer-bevy` は独自のバージョンを持ち、「Bevy アダプタのリリース」の手順で別にリリースします。Player のバージョンは `Cargo.toml` の `[workspace.package] version` で、`ssplayer-wgpu` と `ssplayer-wgpu-ffi` がそれを継承し、`packages/ssplayer-wgpu/package.json` が npm に必要な写しを、`[workspace.dependencies]` の `ssplayer-wgpu` の項目が、それに依存するクレートが publish するときの写しを持ちます。`scripts/set-versions.mjs` がそのすべてを書き、`libs/ssplayer-wgpu/CHANGELOG.md` の `## [Unreleased]` のノートをそのバージョンの節に書き換えます。`scripts/release-version.sh` はバージョンを出力します（写しが食い違っている間は出力を拒否します）。各バージョンで何が変わったかは、この changelog にだけ書きます。Release が持つのは zip と tarball、プレビューのシェル、その changelog へのリンクです。コントリビューターのプルリクエストはバージョンも changelog の項目も持ちません。どちらもここで書きます。release ブランチはありません。`main` にあるものがそのまま出るので、`main` には出せるものだけを置きます。
 
-どのブロックも、新しいシェルで書かれたとおりに実行できます。必要なものは git と GitHub から求めます。手で設定する値は 1 つで、埋めるプレースホルダとして書いてあります。手順 4・5 と「リリースの取り消し」にあるその再実行の `<version>` で、手順 1 で決めたバージョン（`7.0.0-beta.2` など）を入れます。run の成果物を組み立てるブロックも、その run を `<run-id>` で受け取り、stage したバージョンに対して操作するブロックは、それを `<stage-id>` で受け取ります。埋めずに実行すると、その行は構文エラーで止まります。
+どのブロックも、新しいシェルで書かれたとおりに実行できます。必要なものは git と GitHub から求めます。手で設定する値は 1 つで、埋めるプレースホルダとして書いてあります。手順 4・5 と「リリースの取り消し」にあるその再実行の `<version>` で、手順 1 で決めたバージョン（`7.0.1` など）を入れます。run の成果物を組み立てるブロックも、その run を `<run-id>` で受け取り、stage したバージョンに対して操作するブロックは、それを `<stage-id>` で受け取ります。埋めずに実行すると、その行は構文エラーで止まります。
 
 どのブロックもエージェントに実行させられます。手順 4 の検査の一覧は人が仕分けます。3 つの手順は人が判断します。ノートを `main` に入れる手順 2 のマージと、Release とクレートを取り消せない形で公開する手順 8・9 です。2FA のコードを求められる手順 7 も人が行います。
 
@@ -399,21 +387,9 @@ git switch main && git pull --ff-only &&
 
 ### 5. リリースを実行する
 
-当てはまる方のブロックを実行します。npm はまだ無いパッケージを stage できないので、パッケージの最初のバージョンを出す run には `-f publish_npm=false` を足し、手順 7 で手作業で publish します。
-
-npm にパッケージがあるとき:
-
 ```bash
 VERSION=<version>                                 # 手順 1 で決めたバージョン
 RUN=$(gh workflow run release.yml --ref main -f versions="ssplayer-wgpu@${VERSION:?}" | sed 's|.*/||')
-gh run watch "${RUN:?}" --exit-status
-```
-
-パッケージの最初のバージョンのとき:
-
-```bash
-VERSION=<version>                                 # 手順 1 で決めたバージョン
-RUN=$(gh workflow run release.yml --ref main -f versions="ssplayer-wgpu@${VERSION:?}" -f publish_npm=false | sed 's|.*/||')
 gh run watch "${RUN:?}" --exit-status
 ```
 
@@ -427,7 +403,7 @@ gh release list --json tagName,isDraft -q '.[] | select(.isDraft) | .tagName'   
 
 ### 6. 下書きを確かめる
 
-下書きに書き足すものはありません。印は `scripts/release-channel.sh` が付けてあります。正式版のタグがすでにあれば pre-release、なければ Latest になります。添付を確かめます。`ssplayer-wgpu-windows-x86_64.zip`、`ssplayer-wgpu-macos-universal.zip`、`spritestudio-ssplayer-wgpu-<version>.tgz`、`ssplayer-preview.html`、`SHA256SUMS` です。macOS の zip は静的ライブラリの横に `lib/libssplayer_wgpu.dylib` を持ち、その署名と公証のチケットは run が Apple に確かめ済みです。Mac では、それに対する `spctl --assess --type open --context context:primary-signature --verbose=2` が `source=Notarized Developer ID` と答えます。利用者の Mac で Gatekeeper が下す判断がこれです。npm で承認する前に確かめます。それまでなら、下書きを消して stage したものを取り下げれば取り消せますが（「リリースの取り消し」を参照）、承認した後は新しいバージョンでしか直せません。ブロックは添付を一覧し、続けて tarball の中身（npm に渡すもの）を一覧します。
+下書きに書き足すものはありません。印は `scripts/release-channel.sh` が付けてあります。プレリリースのバージョンなら pre-release、正式版なら Latest になります。添付を確かめます。`ssplayer-wgpu-windows-x86_64.zip`、`ssplayer-wgpu-macos-universal.zip`、`spritestudio-ssplayer-wgpu-<version>.tgz`、`ssplayer-preview.html`、`SHA256SUMS` です。macOS の zip は静的ライブラリの横に `lib/libssplayer_wgpu.dylib` を持ち、その署名と公証のチケットは run が Apple に確かめ済みです。Mac では、それに対する `spctl --assess --type open --context context:primary-signature --verbose=2` が `source=Notarized Developer ID` と答えます。利用者の Mac で Gatekeeper が下す判断がこれです。npm で承認する前に確かめます。それまでなら、下書きを消して stage したものを取り下げれば取り消せますが（「リリースの取り消し」を参照）、承認した後は新しいバージョンでしか直せません。ブロックは添付を一覧し、続けて tarball の中身（npm に渡すもの）を一覧します。
 
 ```bash
 tag=$(gh release list --json tagName,isDraft -q '[.[] | select(.isDraft) | .tagName | select(startswith("ssplayer-wgpu-v"))][0] // empty')
@@ -446,7 +422,7 @@ npm stage list @spritestudio/ssplayer-wgpu        # stage されたバージョ�
 npm stage approve <stage-id>
 ```
 
-run が stage しなかったバージョンは、下書きに添付された tarball そのものを手作業で publish します。`publish_npm=false` で実行した run と、**Stage on npm** が失敗した後がこれにあたります。dist-tag は `scripts/npm-dist-tag.sh` が決めます。正式版は `latest` です。プレリリースも、パッケージの `latest` がまだ正式版でなければ `latest`、正式版になった後はその語（`beta`・`rc`）です。
+run が stage しなかったバージョンは、下書きに添付された tarball そのものを手作業で publish します。`publish_npm=false` で実行した run と、**Stage on npm** が失敗した後がこれにあたります。dist-tag は `scripts/npm-dist-tag.sh` が決めます。正式版は `latest` です。プレリリースはその語（`beta`・`rc`）です。
 
 ```bash
 tag=$(gh release list --json tagName,isDraft -q '[.[] | select(.isDraft) | .tagName | select(startswith("ssplayer-wgpu-v"))][0] // empty')
@@ -502,7 +478,7 @@ read -rs CARGO_REGISTRY_TOKEN && export CARGO_REGISTRY_TOKEN="${CARGO_REGISTRY_T
 
 ## Bevy アダプタのリリース
 
-`ssplayer-bevy` は crates.io のクレートとしてだけリリースします。zip も npm パッケージも GitHub Release も無いので、`release.yml` は `versions` に指定すると拒否し、タグからクレートを公開するだけです。バージョンは `libs/ssplayer-bevy/Cargo.toml` の `version` で Player のものとは別に持ち、ノートは `libs/ssplayer-bevy/CHANGELOG.md` に書きます。リリースは、バージョンを設定するプルリクエスト、それをマージしたコミットに付ける `ssplayer-bevy-v<version>` のタグ、そのタグから公開するクレートの 3 つです。crates.io の上のアダプタは、`[workspace.dependencies]` の `ssplayer-wgpu` の項目が指定するバージョンに依存し、cargo はアップロードの前にそのバージョンに対してビルドします。アダプタが新しい Player にしか無いものを使うときは、先に Player を手順 9 までリリースします。`<version>` を受け取るブロックには、アダプタのバージョン（`7.0.0-beta.2` など）を入れます。どのブロックもエージェントに実行させられます。手順 2 のマージと手順 4 の公開は、Player のリリースの手順 2・9 と同じく人が行います。
+`ssplayer-bevy` は crates.io のクレートとしてだけリリースします。zip も npm パッケージも GitHub Release も無いので、`release.yml` は `versions` に指定すると拒否し、タグからクレートを公開するだけです。バージョンは `libs/ssplayer-bevy/Cargo.toml` の `version` で Player のものとは別に持ち、ノートは `libs/ssplayer-bevy/CHANGELOG.md` に書きます。リリースは、バージョンを設定するプルリクエスト、それをマージしたコミットに付ける `ssplayer-bevy-v<version>` のタグ、そのタグから公開するクレートの 3 つです。crates.io の上のアダプタは、`[workspace.dependencies]` の `ssplayer-wgpu` の項目が指定するバージョンに依存し、cargo はアップロードの前にそのバージョンに対してビルドします。アダプタが新しい Player にしか無いものを使うときは、先に Player を手順 9 までリリースします。`<version>` を受け取るブロックには、アダプタのバージョン（`7.0.1` など）を入れます。どのブロックもエージェントに実行させられます。手順 2 のマージと手順 4 の公開は、Player のリリースの手順 2・9 と同じく人が行います。
 
 1. **バージョンを設定する。** 1 つ目のブロックがブランチを作ります。アダプタが得たものを `libs/ssplayer-bevy/CHANGELOG.md` の `## [Unreleased]` の下に書いてから 2 つ目を実行すると、マニフェストと `Cargo.lock` のバージョンを設定し、ノートに日付を付けて、プルリクエストを作ります。`set-versions.mjs` は、今より低いバージョンと、`## [Unreleased]` の下に何も無い changelog を拒否します。
 
