@@ -635,8 +635,8 @@ packages:
     resolution: {integrity: sha512-/6gFNr0N04nob252sTQxyFLi3eKFRqIg1I87YcqAMT1i6SQrSF6KujUEQrtrjMV0H/eejTCltLdDSTEMzHbnsQ==}
     engines: {node: '>=20.20.0'}
 
-  glob@15.0.10:
-    resolution: {integrity: sha512-hl78sqljbrc9wePN2ymY7j+5MHz9cke4ts6N8mz319Iviiky46bDXhtP1mInQgxegnnF87aINzYCv+JKpPxA2Q==}
+  glob@15.0.20:
+    resolution: {integrity: sha512-zbhDoU5polLwHCs+HMtGxj9JmcOtIu/hZu1nJ2l5HPpG/63m5/RN+hxbbrkQ482YYTgcOLiU0XL8tTuHACVrzQ==}
     engines: {node: 20 || >=22}
 
   hookable@6.1.2:
@@ -657,8 +657,8 @@ packages:
   package-json-from-dist@1.0.1:
     resolution: {integrity: sha512-UEZIS3/by4OC8vL3P2dTXRETpebLI2NiI5vIrjaD/5UtrkFX/tNbwjTSRAGC/+7CAo2pIcBaRgWmcBBHcsaCIw==}
 
-  path-scurry@4.1.5:
-    resolution: {integrity: sha512-yVN2n74Tx+DidAeKDI3u4qjpzNdlbCKQOYZD9pXJ1AD2FiT/ND3t6Mgvh+bMob/wmJMvY3W2dxHHA39EYmx0NA==}
+  path-scurry@4.1.8:
+    resolution: {integrity: sha512-Mv6fY5Eyc8PaF4BzBYbAWaTzpcF8nEzFF9O6hRVuiPI7TdJg5HYVtqgkilP8HbGAHpfHzI5jtlaB8GDKFMAr3Q==}
     engines: {node: 20 || >=22}
 
   picomatch@4.0.7:
@@ -1023,10 +1023,10 @@ snapshots:
     dependencies:
       resolve-pkg-maps: 1.0.0
 
-  glob@15.0.10:
+  glob@15.0.20:
     dependencies:
       minimatch: 11.0.31
-      path-scurry: 4.1.5
+      path-scurry: 4.1.8
 
   hookable@6.1.2: {}
 
@@ -1041,7 +1041,7 @@ snapshots:
 
   package-json-from-dist@1.0.1: {}
 
-  path-scurry@4.1.5: {}
+  path-scurry@4.1.8: {}
 
   picomatch@4.0.7: {}
 
@@ -1051,7 +1051,7 @@ snapshots:
 
   rimraf@6.1.6:
     dependencies:
-      glob: 15.0.10
+      glob: 15.0.20
       package-json-from-dist: 1.0.1
 
   rolldown-plugin-dts@0.27.14(rolldown@1.2.19)(typescript@7.0.2):
